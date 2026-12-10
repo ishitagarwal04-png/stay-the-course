@@ -444,6 +444,38 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .vin .lb>.lb-row:nth-child(2){animation-delay:.05s}.vin .lb>.lb-row:nth-child(3){animation-delay:.1s}.vin .lb>.lb-row:nth-child(4){animation-delay:.15s}.vin .lb>.lb-row:nth-child(5){animation-delay:.2s}.vin .lb>.lb-row:nth-child(6){animation-delay:.25s}.vin .lb>.lb-row:nth-child(7){animation-delay:.3s}.vin .lb>.lb-row:nth-child(8){animation-delay:.35s}
 @media(max-width:420px){.lb-row{grid-template-columns:22px 34px minmax(0,1fr) auto auto;gap:8px;padding:9px 10px}.lb-av{width:34px;height:34px}}
 </style>
+<style>
+/* ---------- hover life ---------- */
+.gs,.lb-row,.rung,.rcard,.ckc,.card,.nudge,.ph,.prod,.msg,.cheer,.badge,.tabs>button svg,.seg button,.wz-bar i{transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,background-color .2s,border-color .2s,color .2s}
+@media(hover:hover) and (pointer:fine){
+ .opt span:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px var(--forest),0 10px 20px -12px rgba(20,80,210,.55);background:var(--mint)}
+ .choice .opt span:hover{transform:translateX(5px)}
+ .choice .opt span:hover::after{border-color:var(--forest);transform:scale(1.08)}
+ .opt input:checked+span:hover{transform:translateY(-2px) scale(1.01)}
+ .chips button:hover{transform:translateY(-2px);background:#d2e0ff;box-shadow:0 8px 16px -10px rgba(20,80,210,.5)}
+ .tabs>button:hover{background:var(--soft);color:var(--ink)}
+ .tabs>button:hover svg{animation:wiggle .5s ease-in-out}
+ @keyframes wiggle{25%{transform:rotate(-10deg) scale(1.1)}75%{transform:rotate(8deg) scale(1.1)}}
+ .gs:hover,.rcard:hover,.nudge:hover{transform:translateY(-4px);box-shadow:0 14px 28px -16px rgba(10,35,102,.45)}
+ .gs:hover svg,.rcard:hover .badge{animation:wiggle .55s ease-in-out}
+ .lb-row:hover{transform:translateX(6px);box-shadow:0 10px 22px -14px rgba(10,35,102,.45)}
+ .lb-row:hover .lb-av{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+ .rung:hover{background:var(--soft);transform:translateX(4px)}
+ .rung:hover .badge{transform:rotate(-12deg) scale(1.12);opacity:1;filter:none}
+ .cheer:hover{transform:rotate(-14deg) scale(1.15);box-shadow:0 6px 14px -6px rgba(255,154,18,.6)}
+ .ckc:hover,.card:hover{box-shadow:0 14px 30px -20px rgba(10,35,102,.4)}
+ .ph:hover{transform:translateX(4px)}
+ .prod:hover{transform:translateX(3px)}
+ .msg.c:hover{transform:translateY(-1px)}
+ .seg button:hover:not([aria-pressed=true]){color:var(--ink);background:rgba(255,255,255,.6)}
+ .gal figure:hover img{transform:scale(1.04)}.gal img{transition:transform .25s}
+ .pcard:hover .pbadge .badge{transform:rotate(-10deg) scale(1.08)}
+ .hb-talk:hover .char{animation:wiggle .6s ease-in-out}
+ .icon-btn:hover{background:var(--mint)}
+ .backbtn:hover{color:var(--ink);transform:translateX(-3px)}
+ .snd:hover{background:rgba(255,255,255,.28);transform:scale(1.08)}
+}
+</style>
 <input type="file" id="file" accept="image/*" hidden>
 
 <script>
@@ -801,16 +833,17 @@ const own=load();ui={view:'welcome',resp:null,pv:'crown',err:'',tour:0,tourSkip:
 const TOUR=[{v:'journey',sel:'.hero-band',t:'This is Revant, chad. Week 7, the doubt zone, and he wanted to quit last week. Up top, Sigma tells him what’s normal and how far he is from a fair verdict.',b:'Next'},
 {v:'journey',sel:'#ckf fieldset:nth-of-type(3),#ckf button[type=submit]',alt:'.ckc',t:'Right below: his 3-tap weekly check-in. Pick “Ready to quit” and save it. See who shows up.',b:'Next'},
 {v:'progress',sel:'#cmp',t:'Progress keeps everything in one place. The mirror can’t show slow change, but photos can. Drag the slider.',b:'Next'},
+{v:'squad',sel:'.lb-row.me,.rcard',selD:'.lb,.rcard',t:'Now the fun part. Every check-in, photo and streak earns XP, so you climb from Noob all the way to GOAT. Your squad is guys who started around when you did, so you race them. Ghost your plan for 2+ weeks and you drop to Ghee Khatam.',b:'Next'},
 {v:'coach',sel:'.chips',t:'And this is where you bring every doubt. Tap a question. Now meet the guy who answers them.',b:'Meet your coach'}];
-function paintTour(){const el=$('tour'),i=ui.tour;if(i==null||!(S&&S.demo)||!['journey','checkin','progress','coach'].includes(ui.view)){el.hidden=true;el.innerHTML='';return}
- const s=TOUR[i],bl=i===3&&ui.own?'Back to mine':s.b,big=innerWidth>=960?170:104;el.hidden=false;if(ui.tourSnd!==i){ui.tourSnd=i;SFX.pop()}
+function paintTour(){const el=$('tour'),i=ui.tour;if(i==null||!(S&&S.demo)||!TOUR.some(t=>t.v===ui.view)){el.hidden=true;el.innerHTML='';return}
+ const s=TOUR[i],bl=i===TOUR.length-1&&ui.own?'Back to mine':s.b,big=innerWidth>=960?170:104;el.hidden=false;if(ui.tourSnd!==i){ui.tourSnd=i;SFX.pop()}
  if(!$('guide'))el.innerHTML='<div class="dim" id="dim"></div><div class="spot" id="spot"></div><div class="guide" id="guide"></div>';
- $('guide').innerHTML=`${ISHU(big,'bob')}<div class="gbub"><p class="who">Ishu · tour ${i+1} of 4</p><p>${s.t}</p><div class="gacts">${ui.tourSkip?'<button type="button" class="x" id="tourX">Skip tour</button>':'<span></span>'}<button type="button" id="tourNext">${bl}</button></div></div>`;
- $('tourNext').onclick=()=>{if(i>=3){markSeen();if(!ui.own){S=load();ui.tour=null;if(!isIn()&&!(S&&S.out&&S.profile)){ui.im='hand';ui.il=0;go('intro');return}}exitDemo()}else{ui.tour=i+1;ui.resp=null;go(TOUR[i+1].v)}};
+ $('guide').innerHTML=`${ISHU(big,'bob')}<div class="gbub"><p class="who">Ishu · tour ${i+1} of ${TOUR.length}</p><p>${s.t}</p><div class="gacts">${ui.tourSkip?'<button type="button" class="x" id="tourX">Skip tour</button>':'<span></span>'}<button type="button" id="tourNext">${bl}</button></div></div>`;
+ $('tourNext').onclick=()=>{if(i>=TOUR.length-1){markSeen();if(!ui.own){S=load();ui.tour=null;if(!isIn()&&!(S&&S.out&&S.profile)){ui.im='hand';ui.il=0;go('intro');return}}exitDemo()}else{ui.tour=i+1;ui.resp=null;go(TOUR[i+1].v)}};
  const x=$('tourX');if(x)x.onclick=()=>{markSeen();ui.tour=null;paint()};
- requestAnimationFrame(()=>{const t=scr.querySelector(s.sel.split(',')[0])||(s.alt&&scr.querySelector(s.alt));if(t&&ui.view!=='coach'){const sr=scr.getBoundingClientRect(),tr=t.getBoundingClientRect();scr.scrollTop+=tr.top-sr.top-14}placeTour();setTimeout(placeTour,320);setTimeout(placeTour,800)})}
+ requestAnimationFrame(()=>{const sl=(innerWidth>=960&&s.selD)||s.sel,t=scr.querySelector(sl.split(',')[0])||(s.alt&&scr.querySelector(s.alt));if(t&&ui.view!=='coach'){const sr=scr.getBoundingClientRect(),tr=t.getBoundingClientRect();scr.scrollTop+=tr.top-sr.top-22}placeTour();setTimeout(placeTour,320);setTimeout(placeTour,800)})}
 function placeTour(){const el=$('tour'),sp=$('spot'),g=$('guide');if(!el||el.hidden||!sp||!g||ui.tour==null)return;
- const app=$('app'),ar=app.getBoundingClientRect(),els=(()=>{const T=TOUR[ui.tour];let e=[...scr.querySelectorAll(T.sel)];if(!e.length&&T.alt)e=[...scr.querySelectorAll(T.alt)];return e})(),desk=innerWidth>=960,pd=8;
+ const app=$('app'),ar=app.getBoundingClientRect(),els=(()=>{const T=TOUR[ui.tour];let e=[...scr.querySelectorAll((innerWidth>=960&&T.selD)||T.sel)];if(!e.length&&T.alt)e=[...scr.querySelectorAll(T.alt)];return e})(),desk=innerWidth>=960,pd=8;
  let r=null;els.forEach(e=>{const q=e.getBoundingClientRect();r=r?{left:Math.min(r.left,q.left),top:Math.min(r.top,q.top),right:Math.max(r.right,q.right),bottom:Math.max(r.bottom,q.bottom)}:{left:q.left,top:q.top,right:q.right,bottom:q.bottom}});if(r){r.width=r.right-r.left;r.height=r.bottom-r.top}
  const hx=r?r.left-ar.left-pd:ar.width/2,hy=r?r.top-ar.top-pd:ar.height/2,hw=r?r.width+2*pd:0,hh=r?r.height+2*pd:0,W=ar.width,Hh=ar.height,rr=Math.min(18,hw/2,hh/2);
  sp.style.cssText=`left:${hx}px;top:${hy}px;width:${hw}px;height:${hh}px`;sp.hidden=!r;
