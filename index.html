@@ -417,7 +417,7 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 @keyframes xpfill2{from{width:0}}
 .rcard.ghee{background:#fbf3ea;border-color:#e2c7a6}
 .ladder{display:grid;gap:8px}.rung{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:6px 8px;border-radius:12px}.rung b{display:block}.rung span{font-size:13px;color:var(--mute)}
-.rung.locked .badge{filter:grayscale(1);opacity:.4}.rung.on{background:var(--mint)}
+.rung.locked .badge{opacity:.62;filter:saturate(.85)}.rung.locked b::after{content:" \1F512";font-size:11px;opacity:.6}.rung.locked span{opacity:.85}.rung.on{background:var(--mint)}
 .pbadge{width:64px;height:64px}.pbadge .badge{animation:badgefloat 3.2s ease-in-out infinite}
 .xppop{position:absolute;left:50%;top:42%;z-index:45;pointer-events:none;font:800 34px Sora,sans-serif;color:#ffa21f;text-shadow:0 2px 0 #0b2a6f,0 10px 24px rgba(0,0,0,.25);animation:xpup 1.4s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes xpup{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
@@ -628,7 +628,7 @@ ${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="marg
 <button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound effects: ${muted?'Off':'On'}</button>
 <button class="btn coral" type="button" data-act="logout" style="margin-top:10px">${S.demo?(ui.own?'Back to my journey':'Set up my own journey'):'Log out'}</button>
 <p class="fine" style="margin-top:12px">${S.demo?'This is sample data for the demo. Exiting returns you to your own journey, if you have one.':'Your progress is saved on this device. Logging back in brings it all back.'} General information, not medical advice.</p></div></div></div>`}
-const RANKS=[{k:'noob',n:'Noob',xp:0,c:'#8f9bb8'},{k:'rookie',n:'Rookie',xp:200,c:'#5b8cff'},{k:'nerd',n:'Nerd',xp:600,c:'#1450d2'},{k:'sigma',n:'Sigma',xp:1200,c:'#ff9a12'},{k:'master',n:'Master',xp:2200,c:'#8b5cf6'},{k:'legend',n:'Legend',xp:3600,c:'#e8b400'}];
+const RANKS=[{k:'noob',n:'Noob',xp:0,c:'#8f9bb8'},{k:'rookie',n:'Rookie',xp:150,c:'#5b8cff'},{k:'grinder',n:'Grinder',xp:350,c:'#1f9e94'},{k:'nerd',n:'Nerd',xp:600,c:'#1450d2'},{k:'chad',n:'Chad',xp:900,c:'#db3f7a'},{k:'sigma',n:'Sigma',xp:1300,c:'#ff9a12'},{k:'gigachad',n:'Gigachad',xp:1800,c:'#e5483f'},{k:'master',n:'Master',xp:2500,c:'#8b5cf6'},{k:'legend',n:'Legend',xp:3400,c:'#e0ad00'},{k:'goat',n:'GOAT',xp:4500,c:'#13151f'}];
 const GHEE={k:'ghee',n:'Ghee Khatam',xp:0,c:'#8a5a2b'};
 const fmt=n=>Number(n).toLocaleString('en-IN');
 function xpOf(st){st=st||S;if(!st||!st.profile)return 0;let x=50;st.checkins.forEach(c=>{x+=100+({all:50,most:30,some:10,rarely:0})[c.adh]});x+=st.photos.length*75;
@@ -641,6 +641,10 @@ function badge(k,z){const r=k==='ghee'?GHEE:RANKS.find(q=>q.k===k)||RANKS[0],c=r
  rookie:'<path d="M20 38l12-10 12 10" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  nerd:'<circle cx="24" cy="33" r="6.5" stroke="#fff" stroke-width="3.5" fill="none"/><circle cx="40" cy="33" r="6.5" stroke="#fff" stroke-width="3.5" fill="none"/><path d="M30.5 33h3" stroke="#fff" stroke-width="3"/>',
  sigma:'<rect x="15" y="27" width="14" height="10" rx="3.5" fill="#0b1b3a"/><rect x="35" y="27" width="14" height="10" rx="3.5" fill="#0b1b3a"/><path d="M29 30h6" stroke="#0b1b3a" stroke-width="3"/><path d="M18 30h5" stroke="#9cbcff" stroke-width="2" stroke-linecap="round"/>',
+ grinder:'<path d="M18 32h28" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="14" y="25" width="6" height="14" rx="2" fill="#fff"/><rect x="44" y="25" width="6" height="14" rx="2" fill="#fff"/><rect x="20" y="27.5" width="4" height="9" rx="1.5" fill="#fff"/><rect x="40" y="27.5" width="4" height="9" rx="1.5" fill="#fff"/>',
+ chad:'<path d="M32 18l4 9 10 1-7.5 6.5 2.5 9.5-9-5.2-9 5.2 2.5-9.5L18 28l10-1z" fill="#fff"/>',
+ gigachad:'<path d="M35 15L21 35h10l-3 14 15-21H33z" fill="#fff"/>',
+ goat:'<path d="M22 21h20v7a10 10 0 0 1-20 0z" fill="#ffd24a"/><path d="M22 23h-5a5 5 0 0 0 5 7M42 23h5a5 5 0 0 1-5 7" stroke="#ffd24a" stroke-width="2.6" fill="none"/><path d="M32 38v5M25 46h14" stroke="#ffd24a" stroke-width="3.4" stroke-linecap="round"/>',
  master:'<path d="M20 41l12-9 12 9M20 32l12-9 12 9" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  legend:'<path d="M17 42l3-16 8 7 4-11 4 11 8-7 3 16z" fill="#fff"/><circle cx="32" cy="38" r="2.5" fill="'+c+'"/>',
  ghee:'<g transform="rotate(-18 32 34)"><path d="M25 23h14v4l2 4v14a3 3 0 0 1-3 3H26a3 3 0 0 1-3-3V31l2-4z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M26 44h12" stroke="#fff" stroke-width="2.5" opacity=".6"/></g>'}[r.k];
@@ -652,7 +656,7 @@ function ladder(){const xp=xpOf(),cur=rankOf(xp);return`<div class="card"><h3>Ra
 <div class="rung locked${cur.k==='ghee'?' on':''}">${badge('ghee',40)}<div><b>Ghee Khatam</b><span>Hidden rank: miss 2+ weeks of check-ins. Don’t.</span></div></div></div>
 <p class="fine" style="margin-top:10px">Earn XP: check-in +100 (+50 for every day), photo +75, streak +25 per week, coach question +5.</p></div>`}
 function xpPop(n){if(!n)return;const e=document.createElement('div');e.className='xppop';e.textContent=`+${n} XP`;$('app').appendChild(e);setTimeout(()=>e.remove(),1500)}
-function rankUp(r){const o=document.createElement('div');o.className='rankup';o.innerHTML=`<div class="ru-in">${badge(r.k,120)}<p class="lbl" style="color:#ffd27a">Rank up</p><h2>You’re now ${r.n==='Rookie'||r.n==='Nerd'?'a':'a'} ${r.n}, chad.</h2><p>${{rookie:'You showed up. That already beats most.',nerd:'Doing the homework. Respect.',sigma:'Locked in. Now you’re one of us.',master:'Discipline unlocked. Few get here.',legend:'Legend. The plan bows to you.'}[r.k]||''}</p><button class="btn coral" type="button">Let’s go</button></div>`;
+function rankUp(r){const o=document.createElement('div');o.className='rankup';o.innerHTML=`<div class="ru-in">${badge(r.k,120)}<p class="lbl" style="color:#ffd27a">Rank up</p><h2>You’re now ${r.k==='goat'?'the':'a'} ${r.n}, chad.</h2><p>${{rookie:'You showed up. That already beats most.',grinder:'Week after week. That’s the grind.',nerd:'Doing the homework. Respect.',chad:'Consistency looks good on you.',sigma:'Locked in. Now you’re one of us.',gigachad:'Even I’m impressed. Don’t tell anyone.',master:'Discipline unlocked. Few get here.',legend:'Legend. The plan bows to you.',goat:'Greatest of all time. Nothing left to prove.'}[r.k]||''}</p><button class="btn coral" type="button">Let’s go</button></div>`;
  $('app').appendChild(o);SFX.ok();confetti();o.querySelector('button').onclick=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)o.remove()})}
 function xpAfter(before){const after=xpOf(),gain=after-before;xpPop(gain);const r0=rankOf(before),r1=rankOf(after);if(r1.k!==r0.k&&r1.k!=='ghee'&&RANKS.findIndex(q=>q.k===r1.k)>RANKS.findIndex(q=>q.k===r0.k))setTimeout(()=>rankUp(r1),650)}
 const SQUAD=['Arjun','Kabir','Rohan','Dev','Sameer','Vikram','Aditya','Nikhil','Pranav','Yash'];
