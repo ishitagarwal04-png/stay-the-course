@@ -371,7 +371,7 @@ const HAND=[['ishu','That’s the app, chad. But I’m just the host.'],['ishu',
 function seen(){try{return localStorage.getItem('stc.seen')==='1'}catch(e){return false}}
 function markSeen(){try{localStorage.setItem('stc.seen','1')}catch(e){}}
 function vIntro(){const hand=ui.im==='hand',L=hand?HAND:INTRO,n=L.length,i=Math.min(ui.il||0,n),last=i>=n,sn=seen();
-const [w,txt]=last?(hand?['sigma','Alright, chad. Let’s set you up.']:sn?['sigma','Back for round two, chad? Tour again, or straight to the grind?']:['ishu','Let me show you around. Meet Revant: week 7, thinking of quitting. Watch how the app helps him.']):L[i],who=WHO[w];
+const [w,txt]=last?(hand?['sigma','Alright, chad. Let’s set you up.']:sn?['sigma','Want a quick tour of the app first, chad, or should I set you up right away?']:['ishu','Let me show you around. Meet Revant: week 7, thinking of quitting. Watch how the app helps him.']):L[i],who=WHO[w];
 const acts=hand?'<button class="btn coral" type="button" data-act="handdone">Set me up</button>':`<button class="btn coral" type="button" data-act="tour0">${sn?'Take the tour':'Start the tour'}</button>${sn?'<button class="btn ghost" type="button" data-act="skipset">Skip, set me up</button>':''}`;
 return`<section class="intro" ${last?'':'data-act="inext"'}><button class="snd" type="button" data-act="mute" aria-label="${muted?'Turn sound on':'Mute sound'}">${SPK(!muted)}</button><div class="stage">${who.f(172,'bob enter')}</div>
 <div class="say"><p class="who ${w}">${who.n}</p><p class="line" id="line" data-who="${w}" data-full="${esc(txt)}"></p>
@@ -483,7 +483,7 @@ return`<div class="pad"><div class="two"><div><div class="pcard"><div class="av"
 <div class="pstats"><div><b>${x.w}/${x.H}</b><span>Week</span></div><div><b>${streak()} wk</b><span>Streak</span></div><div><b>${x.c===null?'–':x.c+'%'}</b><span>Consistency</span></div></div></div>
 <div class="card"><div class="kv"><span>Account</span><b>${S.demo?'Demo':'Saved on this device'}</b></div><div class="kv"><span>Joined</span><b>${fd(S.joined||S.profile.start)}</b></div><div class="kv"><span>Treatment started</span><b>${fd(S.profile.start)}</b></div>${S.profile.age?`<div class="kv"><span>Age</span><b>${S.profile.age}</b></div>`:''}<div class="kv"><span>Treating</span><b>${CONC[S.profile.concern]}</b></div></div></div>
 <div><div class="card" style="margin-top:0"><h3>My plan</h3>${S.profile.products.map(k=>`<div class="prod"><div>${P[k].name}<small>${P[k].role}</small></div><div class="when">Judge at<br>${P[k].judgeTxt}</div></div>`).join('')}</div>
-<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>
+${S.demo?'':'<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>'}
 <a class="btn ghost" href="${DOC}" target="_blank" rel="noopener" style="margin-top:10px">Talk to a Man Matters doctor</a>
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="margin-top:10px">Take the app tour</button>'}
 <button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound effects: ${muted?'Off':'On'}</button>
@@ -651,10 +651,10 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-curre
 scr.innerHTML=v==='intro'?vIntro():v==='welcome'?vWelcome():v==='onboard'?vOnboard():v==='journey'?vJourney():v==='checkin'?vCheckin():v==='progress'?vProgress():v==='profile'?vProfile():vCoach();
 if(v==='coach')scrollChat();if(v==='intro')typeLine();ui.err=''}
 const VIEWS=['intro','welcome','onboard','journey','checkin','progress','coach','profile'];let skipHash=false;
-function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='intro'&&isIn())v='journey';return v}
+function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='intro'&&isIn())v='journey';if(S&&S.demo){if(v==='onboard')v='profile';if(ui.tour!=null&&!TOUR.some(t=>t.v===v))v=TOUR[ui.tour].v}return v}
 function go(v,fromHash){v=route(v);
  if(v!=='checkin')ui.resp=null;if(v!==ui.view)ui.prev=ui.view;ui.view=v;paint();if(v!=='coach')scr.scrollTop=0;
- if(!fromHash){try{if(location.hash!=='#'+v){skipHash=true;location.hash=v}}catch(e){}}}
+ try{if(location.hash!=='#'+v){skipHash=true;if(fromHash)location.replace('#'+v);else location.hash=v}}catch(e){}}
 addEventListener('hashchange',()=>{if(skipHash){skipHash=false;return}const h=location.hash.slice(1);go(VIEWS.includes(h)?h:'welcome',true)});
 function openModal(t,p,y,fn){$('mT').textContent=t;$('mP').textContent=p;$('mYes').textContent=y;modalFn=fn;$('modal').hidden=false}let modalFn=null;
 function wipe(){S=null;try{localStorage.removeItem(KEY)}catch(e){}ui.tour=null;go('welcome')}
