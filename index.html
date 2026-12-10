@@ -253,7 +253,7 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .pcard h1{font-size:22px;color:#fff;margin-bottom:6px}
 .pstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pstats div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}.pstats b{display:block;font:700 18px Sora,sans-serif}.pstats span{font-size:12px;opacity:.85}
-.two{display:grid;gap:0}.two>div+div{margin-top:20px}
+.two{display:grid;gap:0}.card.brain{border:1.5px solid var(--line);background:var(--app)}.two>div+div{margin-top:20px}
 .ckc{border:1.5px solid var(--line);border-radius:22px;padding:18px}
 .ck-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.ck-h h2{font-size:20px}.ck-h .lbl{margin:0}
 .okc{background:var(--mint);color:var(--forest);font-weight:700;font-size:13px;border-radius:8px;padding:4px 10px;white-space:nowrap}
@@ -625,6 +625,8 @@ return`<div class="pad"><div class="two"><div><div class="pcard"><div class="pba
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>'}
 <a class="btn ghost" href="${DOC}" target="_blank" rel="noopener" style="margin-top:10px">Talk to a Man Matters doctor</a>
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="margin-top:10px">Take the app tour</button>'}
+${inClaude?'':`<div class="card brain"><div class="ck-h" style="margin-bottom:8px"><div><p class="lbl">Sigma\u2019s brain</p><h3 style="margin:0">${getKey()?'Claude (your key)':'Built-in'}</h3></div><span class="${getKey()?'okc':'lbl'}">${getKey()?'Live \u2713':'Offline mode'}</span></div>
+${getKey()?`<p class="fine" style="margin:0 0 10px">Sigma answers with Claude Haiku 5.5 using your key. Key ends in \u2026${esc(getKey().slice(-4))}.</p><button class="btn ghost sm" type="button" data-act="keyoff" style="width:100%">Disconnect Claude</button>`:ui.keyOpen?`<form id="keyf" class="f" style="gap:10px"><input class="txt" id="apiKey" name="key" type="password" autocomplete="off" placeholder="sk-ant-\u2026" aria-label="Anthropic API key"><p class="err" id="keyErr" role="alert"></p><button class="btn pri sm" type="submit">Connect</button><p class="fine" style="margin:0">Saved only in this browser and sent only to Anthropic. Use a key with a spending limit. Get one at console.anthropic.com.</p></form>`:`<p class="fine" style="margin:0 0 10px">Got an Anthropic API key? Connect it and Sigma answers with real Claude, using your check-ins as context.</p><button class="btn ghost sm" type="button" data-act="keyform" style="width:100%">Connect Claude</button>`}</div>`}
 <button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound effects: ${muted?'Off':'On'}</button>
 <button class="btn coral" type="button" data-act="logout" style="margin-top:10px">${S.demo?(ui.own?'Back to my journey':'Set up my own journey'):'Log out'}</button>
 <p class="fine" style="margin-top:12px">${S.demo?'This is sample data for the demo. Exiting returns you to your own journey, if you have one.':'Your progress is saved on this device. Logging back in brings it all back.'} General information, not medical advice.</p></div></div></div>`}
@@ -696,14 +698,14 @@ ${hist.length?`<h2 class="sec" style="margin-top:24px">Check-in history</h2><div
 
 const CHIPS=[['results','When will I see results?'],['shed','My hair fall increased'],['switch','Should I switch products?'],['waste','A friend says it’s a waste'],['transplant','Thinking about a transplant'],['toomany','Too many products?'],['missed','I missed a few days'],['stop','Can I ever stop?'],['side','Itching or side effects']];
 function vCoach(){if(!S.chat.length){const x=ctx();S.chat.push({r:'c',p:[`Week ${x.w}, chad. ${x.P.name}. ${x.ph.k==='doubt'?'This is where people fold. Sigmas don’t.':'Stay locked in.'} What’s on your mind?`]});save()}
-return`<div class="coach"><div class="coach-hd">${SIGMA(40)}<div><b>Sigma Man</b><span>${ai?'Live on Claude':'Your coach'} · week ${weekNow()}</span></div></div><div class="msgs" id="msgs">${S.chat.map(bubble).join('')}</div>
+return`<div class="coach"><div class="coach-hd">${SIGMA(40)}<div><b>Sigma Man</b><span>${liveAI()?'Live on Claude':'Your coach'} · week ${weekNow()}</span></div></div><div class="msgs" id="msgs">${S.chat.map(bubble).join('')}</div>
 <p class="fine">${ai?'<span class="ai-dot"></span>Live AI on · ':''}General information, not medical advice.</p>
 <div class="chips" role="group" aria-label="Common questions">${CHIPS.map(([k,t])=>`<button type="button" data-act="ask" data-q="${k}">${t}</button>`).join('')}</div>
 <form class="ask" id="askf"><input class="txt" name="q" placeholder="Ask about your treatment…" autocomplete="off" maxlength="400" aria-label="Your question"><button class="btn pri" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>`}
 function bubble(m){if(m.typing)return'<div class="msg c typing" aria-label="Sigma Man is typing"><i></i><i></i><i></i></div>';return`<div class="msg ${m.r}">${m.p.filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${m.a&&m.a.length?`<div class="acts">${m.a.map(a=>a.href?`<a class="btn pri" href="${a.href}" target="_blank" rel="noopener">${esc(a.label)}</a>`:`<button class="btn ghost" type="button" data-act="go" data-v="${a.go}">${esc(a.label)}</button>`).join('')}</div>`:''}</div>`}
 
 /* ---------- coach brain ---------- */
-const RX=[['side',/itch|red(ness)?\b|rash|burn|irritat|dandruff|flak|side.?effect|libido|dizz|heart|palpitat|swell|chest|headache|faint/i],
+const RX=[['side',/\bitch|\bred(ness)?\b|rash|burn|irritat|dandruff|flak|side.?effect|libido|dizz|heart|palpitat|swell|chest|headache|faint/i],
 ['stop',/(can.?t|cannot|never|ever) stop|stop.{0,20}(worse|fall|bald)|dependen|addict|forever|for life|lifelong/i],
 ['transplant',/transplant|surgery|graft|\bfue\b|\bfut\b/i],
 ['shed',/shed|more hair|hair ?fall.{0,20}(increas|more|worse)|losing more|clump|falling more/i],
@@ -753,6 +755,13 @@ case'stop':return{p:['Honest answer: treatments like minoxidil and finasteride k
 case'side':return{p:['Don’t wait on this, and don’t change doses or stop prescribed medicine on your own.','Mild itching or flaking can happen with some topical treatments, but your doctor should decide what to change. Tell a Man Matters doctor what you’re noticing.','If you have chest pain, a racing heartbeat, fainting, sudden swelling or trouble breathing, get medical help immediately.'],a:[doc]};
 default:return{p:['Talk to me, chad. Pick a question or type it out. I don\u2019t bite. Much.'],a:[]}}}
 
+const inClaude=!!(window.claude&&window.claude.use);
+function getKey(){try{return localStorage.getItem('stc.key')||''}catch(e){return ''}}
+function setKey(k){try{k?localStorage.setItem('stc.key',k):localStorage.removeItem('stc.key')}catch(e){}}
+const liveAI=()=>!!(ai||(!inClaude&&getKey()));
+async function callClaude(prompt){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':getKey(),'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:500,messages:[{role:'user',content:prompt}]})});
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:r.status,message:m}}
+ const j=await r.json();return(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n\n')}
 async function askAI(text){const x=ctx();const hist=S.chat.slice(-6).map(m=>(m.r==='u'?'User: ':'Coach: ')+m.p.filter(Boolean).join(' ')).join('\n');
 const prompt=`You are Sigma Man, the tough-love coach inside "Stay the Course", a concept app for Man Matters customers going through hair-loss treatment. Always call the user "chad". Talk like a sigma: short, punchy, confident lines with grindset slang (locked in, the grind, sigma rule). You are funny and blunt: you roast excuses and quitting, but NEVER mock anyone's hair, looks or hair loss, and you drop the jokes for anything about health or side effects. Your job is to help them not quit too early because of doubt, while never replacing a doctor.
 User context: week ${x.w} of treatment. Current phase: ${x.P.name} (${x.P.short}). Fair verdict on the plan around week ${x.H}. Concern: ${CONC[S.profile.concern]}.${S.profile.concern==='early'?' They are treating early to prevent further loss, so success means no change: photos staying the same is a good result.':''} Products: ${S.profile.products.map(k=>P[k].name).join(', ')}. Consistency over recent weeks: ${x.c===null?'not logged yet':x.c+'%'}. Age: ${S.profile.age||'unknown'}. Weeks until fair verdict: ${Math.max(0,x.H-x.w)}. Progress photos logged: ${S.photos.length}.
@@ -762,15 +771,15 @@ Rules: plain text, 2 to 4 short paragraphs, under 120 words, no markdown or list
 Recent conversation:
 ${hist}
 User: ${text}`;
-const msg={r:'c',p:['…'],a:[]};S.chat.push(msg);paint();const el=$('msgs').lastElementChild;
-try{const res=await ai(prompt,{cache:false,modelTier:'quick',onText:({text:t})=>{el.firstElementChild.textContent=t;scrollChat()}});msg.p=res.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
- if(/doctor/i.test(res.text))msg.a=[{label:'Talk to a Man Matters doctor',href:DOC}];}
-catch(e){if(e&&e.code==='not_granted')ai=null;const r=reply(intent(text));msg.p=r.p;msg.a=r.a}
+const msg=ai?{r:'c',p:['…'],a:[]}:{r:'c',p:[],a:[],typing:true};S.chat.push(msg);paint();const el=$('msgs').lastElementChild;
+try{if(!ai){const t=await callClaude(prompt);delete msg.typing;msg.p=t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);if(/doctor/i.test(t))msg.a=[{label:'Talk to a Man Matters doctor',href:DOC}]}else{const res=await ai(prompt,{cache:false,modelTier:'quick',onText:({text:t})=>{el.firstElementChild.textContent=t;scrollChat()}});msg.p=res.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+ if(/doctor/i.test(res.text))msg.a=[{label:'Talk to a Man Matters doctor',href:DOC}];}}
+catch(e){delete msg.typing;if(e&&e.code==='not_granted')ai=null;const r=reply(intent(text));msg.p=r.p;msg.a=r.a;if(!ai&&e&&(e.code===401||e.code===403))msg.p.unshift('Heads up, chad: your Claude key didn\u2019t work, so this is my built-in answer. Fix it in Profile.');else if(!ai&&e&&e.code)msg.p.unshift('Couldn\u2019t reach Claude right now, chad. Built-in answer below.')}
 save();paint()}
 function scrollChat(){scr.scrollTop=scr.scrollHeight}
 async function handleAsk(k,text){if(busy)return;busy=true;S.chat.push({r:'u',p:[text]});
  const it=k||intent(text);
- if(ai&&it!=='side'){paint();await askAI(text)}
+ if(liveAI()&&it!=='side'){paint();await askAI(text)}
  else{const tmp={r:'c',p:[],typing:true};S.chat.push(tmp);paint();await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:700));const ix=S.chat.indexOf(tmp);if(ix>=0)S.chat.splice(ix,1);S.chat.push({r:'c',...reply(it)});save();SFX.blip('sigma');paint()}
  busy=false}
 
@@ -847,6 +856,8 @@ scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='wzback'){const o=ui.ob;if(o&&o.i>0){o.i--;paint()}else{ui.ob=null;if(!isIn()&&!(S&&S.out)){ui.im='intro';ui.il=INTRO.length;go('intro')}else go(isIn()?'journey':'welcome')}}
  else if(a==='ckedit'){ui.ckEdit=true;ui.resp=null;paint()}
  else if(a==='cheer'){b.classList.remove('cheered');void b.offsetWidth;b.classList.add('cheered');SFX.pop();const n=$('cheerNote');if(n)n.hidden=false}
+ else if(a==='keyform'){ui.keyOpen=true;paint();const i=$('apiKey');if(i)i.focus()}
+ else if(a==='keyoff'){setKey('');ui.keyOpen=false;paint()}
  else if(a==='restart')openModal('Restart from week 1?','Your start date becomes today, and your check-ins, photos and coach chat are cleared.','Restart',()=>{S.profile.start=ymd(today0());S.checkins=[];S.photos=[];S.chat=[];save();go('journey')});
  else if(a==='handdone'){ui.im='intro';go('onboard')}
  else if(a==='skipset')go('onboard');
@@ -866,6 +877,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 function formErr(f,m){let el=f.querySelector('.err');if(!el){el=document.createElement('p');el.className='err';el.setAttribute('role','alert');f.querySelector('button[type=submit]').before(el)}el.textContent=m;el.scrollIntoView({block:'center',behavior:'smooth'})}
 scr.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);
  if(f.id==='wzf'){wzNext(f);return}
+ if(f.id==='keyf'){const k=(d.get('key')||'').trim();if(!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)){$('keyErr').textContent='That doesn\u2019t look like an Anthropic key. It starts with sk-ant-.';return}setKey(k);ui.keyOpen=false;S.chat=S.chat||[];paint();SFX.ok();return}
  if(f.id==='obf'){if((d.get('name')||'').trim().length<2)return formErr(f,'Add your name or a nickname.');const ed=!!(S&&S.profile),pr=d.getAll('products'),c=d.get('concern'),st=ed?S.profile.start:d.get('start'),age=/^\d{1,2}$/.test((d.get('age')||'').trim())?parseInt(d.get('age'),10):0;
   if(!c||!pr.length||!st){return formErr(f,!c?'Pick what you’re treating.':!pr.length?'Pick at least one product.':'Add your start date.')}
   if(!age){return formErr(f,'Add your age.')}
