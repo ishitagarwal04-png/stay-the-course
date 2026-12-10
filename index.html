@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stay the Course</title>
+<meta name="claude:search" content="A game-like web app that keeps men going through the slow early months of hair-loss treatment. A host character gives a guided tour, then a tough-love coach character called Sigma Man tracks your week, level, streak, check-ins and progress photos and answers doubts. Blue, white and saffron styling with a sidebar on desktop and bottom tabs on phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful but honest: a friendly host (Ishu) and a tough-love coach (Sigma Man)
+   IDEA: a treatment course card — a route with milestones you walk week by week
+   PICTURE: the journey ring (week N of the plan, phases in colour, the doubt zone in coral)
+   COLOUR and TYPE: clean white and blue app, saffron accent for the doubt zone and calls to action; Sora headings + Inter body
+   LAYOUT: bottom tabs and a top app bar on phones; a left sidebar with full-width two-column pages on desktop */
+:root{color-scheme:light dark;--bg:light-dark(#eaf0fb,#060d1f);--app:light-dark(#fff,#0c1530);--ink:light-dark(#0b1b3a,#e8eefc);--mute:light-dark(#56627d,#9aa8c7);--line:light-dark(#dfe6f3,#1f2b4d);--soft:light-dark(#f3f6fd,#121e3f);--forest:light-dark(#1450d2,#3d73ee);--mint:light-dark(#e3ebff,#1a2a55);--coral:#ffa21f;--coral-s:light-dark(#fff3df,#3a2a0e);--sage:#9cbcff;--grow:#2f6bff;--navy:#0b2a6f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{min-height:100vh;display:grid;grid-template-columns:minmax(0,420px);justify-content:center;align-items:center;padding:24px}
+.app{position:relative;background:var(--app);height:min(860px,calc(100vh - 48px));border-radius:34px;box-shadow:0 30px 80px -30px rgba(10,30,80,.35),0 0 0 1px var(--line);display:flex;flex-direction:column;overflow:hidden}
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.demo-bar{flex:none;background:var(--coral);color:#1d1400;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;padding:6px 16px}
+.demo-bar button{background:rgba(0,0,0,.12);border:0;border-radius:99px;padding:4px 12px;color:#1d1400;font-weight:600;font-size:13px;min-height:30px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--app);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--mute);padding:6px 0;min-height:52px;border-radius:12px}
+.tabs button[aria-current=page]{color:var(--forest);background:var(--mint)}
+:root:not([data-theme=light]) .tabs button[aria-current=page]{color:light-dark(var(--forest),#bcd0ff)}
+.tabs svg{width:22px;height:22px}
+@media(max-width:900px){.wrap{display:block;padding:0}.app{height:100dvh;border-radius:0;box-shadow:none}}
+</style>
+<div class="wrap">
+  <main class="app" id="app" aria-label="Stay the Course app">
+    <div class="demo-bar" id="demoBar" hidden><span>Demo · Revant, week 7</span><button id="exitDemo" type="button">Set up mine</button></div>
+    <header class="topbar" id="topbar" hidden><div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0b2a6f"/><path d="M7 22c4 0 4-6 8-6s4-6 8-6" stroke="#ffa21f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="7" cy="22" r="2.2" fill="#fff"/><path d="M23 11V5.5l4.2 1.7-4.2 1.7" fill="#ffa21f"/></svg><b>Stay the Course</b></div><span class="wkc" id="wkc"></span><button class="tb-coach" type="button" data-tab="coach" aria-label="Talk to Sigma Man"><span id="tbSig"></span></button></header>
+    <div class="scr" id="scr"></div>
+    <div class="tour" id="tour" hidden role="region" aria-label="Demo tour"></div>
+    <nav class="tabs" id="tabs" hidden aria-label="Sections">
+      <div class="nav-brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0b2a6f"/><path d="M7 22c4 0 4-6 8-6s4-6 8-6" stroke="#ffa21f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="7" cy="22" r="2.2" fill="#fff"/><path d="M23 11V5.5l4.2 1.7-4.2 1.7" fill="#ffa21f"/></svg><b>Stay the Course</b></div>
+      <button type="button" data-tab="journey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/><circle cx="12" cy="12" r="2"/></svg>Journey</button>
+      <button type="button" data-tab="checkin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M8.5 13l2.5 2.5 4.5-5"/></svg>Check-in</button>
+      <button type="button" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/></svg>Progress</button>
+      <button type="button" data-tab="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2z"/></svg>Coach</button>
+      <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+      <div class="nav-sigma"><span id="navSig"></span><div><b>Sigma Man</b><span id="navSt">Ready when you are, chad</span></div><button type="button" data-tab="coach">Talk to him</button></div>
+    </nav>
+  </main>
+</div>
+
+<style>
+.pad{padding:22px 20px 28px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:0;font-weight:600;font-size:16px;padding:12px 18px;text-decoration:none}
+.pri{background:var(--forest);color:#fff}
+.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.coral{background:var(--coral);color:#1d1400}
+.sm{min-height:44px;font-size:15px;width:auto;border-radius:12px}
+.fine{font-size:13px;color:var(--mute);margin:0}
+.hero-art{background:var(--forest);height:300px;position:relative;overflow:hidden}
+.hero-art svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{font-size:32px;margin:22px 0 10px}
+.hero p.lead{color:var(--mute);margin:0 0 22px}
+.hero .btn+.btn{margin-top:10px}
+.hero .fine{margin-top:18px;text-align:center}
+</style>
+
+<style>
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.hd h1{font-size:26px}
+.hd .sub{font-size:14px;color:var(--mute);margin-bottom:4px}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:14px;border:0;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
+.card{background:var(--soft);border-radius:20px;padding:18px;margin-top:14px}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 2px}
+.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 12px}
+.alert{background:var(--coral-s);border-radius:20px;padding:16px 18px;margin-bottom:6px}
+.alert p{margin:0 0 10px}
+.ringbox{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:4px auto 0}
+.ringbox svg{position:absolute;inset:0;width:100%;height:100%}
+.ring-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-c b{font:700 52px/1 Sora,sans-serif}
+.ring-c span{font-size:14px;color:var(--mute)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:14px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mute)}
+.legend li{display:flex;gap:8px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend .on{color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:var(--soft);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font:700 22px/1.2 Sora,sans-serif}
+.stat span{font-size:12px;color:var(--mute)}
+.prod{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.prod:first-of-type{border-top:0}
+.prod small{display:block;color:var(--mute);font-size:13px}
+.prod .when{flex:none;text-align:right;font-size:13px;font-weight:600;white-space:nowrap}
+.next{border-radius:20px;padding:16px 18px;margin-bottom:8px}
+.next h3{font-size:18px;margin:2px 0 4px}.next p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.next .btn{width:100%}
+.mile{text-align:center;color:var(--mute);font-size:14px;margin:8px 0 0}.mile strong{color:var(--ink)}
+.rows{display:grid;gap:10px}
+.prof{display:flex;gap:14px;align-items:center;margin-bottom:6px}.prof h1{font-size:24px}
+.av{width:56px;height:56px;border-radius:99px;background:var(--forest);color:#fff;display:grid;place-items:center;font:700 24px Sora,sans-serif;flex:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.kv:first-child{border-top:0;padding-top:0}.kv:last-child{padding-bottom:0}
+.kv span{color:var(--mute)}.kv b{text-align:right;font-weight:600}
+.backbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;min-height:44px;font-weight:600;color:var(--mute);font-size:15px;margin:-10px 0 4px}
+.seg.full{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.saved{border-radius:20px;padding:16px 18px;margin-bottom:18px}.saved h3{font-size:18px;margin:2px 0 6px}.saved p{margin:0 0 8px;font-size:15px}.saved .btn{width:100%;margin-top:6px}
+.phl{display:grid;gap:0;margin-top:18px}
+.ph{display:grid;grid-template-columns:14px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.ph i{width:14px;height:14px;border-radius:4px;background:var(--c);margin-top:4px}
+.ph h3{font-size:16px;margin:0 0 2px}.ph p{margin:0;font-size:14px;color:var(--mute)}.ph .lbl{font-size:12px}
+.ph.on{background:var(--soft);border-radius:14px;padding:12px;margin:0 -12px;border-top-color:transparent}.ph.on h3{color:var(--ink)}
+.rows div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;font-size:15px}
+.rows b{font-size:13px;color:var(--mute);padding-top:1px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--forest);min-height:32px;display:flex;align-items:center;margin-top:10px;list-style:none}
+:root:not([data-theme=light]) details summary{color:light-dark(var(--forest),#bcd0ff)}
+details summary::after{content:"+";margin-left:6px}details[open] summary::after{content:"−"}
+details summary::-webkit-details-marker{display:none}
+details p{margin:8px 0 0;font-size:15px;color:var(--mute)}
+details.card summary{margin-top:0;font-size:16px;color:var(--ink)}
+.intro{min-height:100%;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 30%,#2a66e6,#0a2366);color:#fff}
+.intro[data-act]{cursor:pointer}
+.intro{position:relative}.snd{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:99px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;z-index:2}
+.stage{flex:1;display:grid;place-items:center;min-height:240px;padding-top:24px}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.say{position:relative;background:var(--app);color:var(--ink);margin:0 14px 12px;border-radius:22px;padding:16px 18px 12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
+.say::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--app)}
+.say .who{font:700 13px Sora,sans-serif;color:var(--forest);margin:0 0 4px}.say .who.ishu{color:#c26f00}
+.enter{animation:enter .35s ease-out,bob 2.6s ease-in-out .35s infinite}@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.92)}}
+.say .line{font-size:18px;line-height:1.45;margin:0;min-height:78px}
+.tap{font-size:13px;color:var(--mute);margin:6px 0 0;text-align:right}
+.say-acts{display:grid;gap:8px;margin-top:14px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--grow);width:18px}
+.intro-fine{color:rgba(255,255,255,.72)!important;text-align:center;padding:0 16px 14px}
+.coach-hd{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--app);z-index:2}.coach-hd b{display:block;font:700 15px Sora,sans-serif}.coach-hd span{font-size:13px;color:var(--mute)}
+</style>
+
+<style>
+form.f{display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;margin-bottom:10px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:14px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px}
+.opt input:checked+span{background:var(--mint);box-shadow:inset 0 0 0 2px var(--forest);font-weight:600}
+.opt input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.txt{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--app);padding:10px 14px;font-size:16px}
+textarea.txt{min-height:80px;resize:vertical}
+.err{color:var(--coral);font-size:14px;font-weight:600;margin:0}
+</style>
+
+<style>
+.cmp{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--soft);user-select:none}
+.cmp img,.cmp-top{position:absolute;inset:0;width:100%;height:100%}
+.cmp img{object-fit:cover}
+.cmp-line{position:absolute;top:0;bottom:0;width:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 8px rgba(0,0,0,.4)}
+.cmp-tag{position:absolute;top:10px;background:rgba(10,30,22,.75);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.cmp-tag.l{left:10px}.cmp-tag.r{right:10px}
+input[type=range]{width:100%;accent-color:var(--forest);height:44px}
+.seg{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:10px;padding:8px 16px;min-height:40px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--app);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.gal figure{margin:0;position:relative}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.gal figcaption{font-size:12px;color:var(--mute);margin-top:3px}
+.gal button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.empty{text-align:center;padding:26px 16px;border:2px dashed var(--line);border-radius:18px;color:var(--mute)}
+</style>
+
+<style>
+.coach{display:flex;flex-direction:column;min-height:100%}
+.msgs{flex:1;padding:18px 16px 8px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:12px 15px;border-radius:20px;font-size:15px}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}
+.msg.u{align-self:flex-end;background:var(--forest);color:#fff;border-bottom-right-radius:6px}
+.msg.c{align-self:flex-start;background:var(--soft);border-bottom-left-radius:6px}
+.msg .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg .acts .btn{width:auto;min-height:40px;font-size:14px;padding:8px 14px;border-radius:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
+.chips button{flex:none;border:0;background:var(--mint);color:var(--ink);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:500;min-height:40px;white-space:nowrap}
+.ask{display:flex;gap:8px;padding:8px 16px 14px;border-top:1px solid var(--line);background:var(--app);position:sticky;bottom:0}
+.ask .txt{flex:1}
+.ask .btn{width:52px;padding:0;flex:none}
+.coach .fine{padding:0 16px 8px}
+.ai-dot{display:inline-block;width:8px;height:8px;border-radius:99px;background:var(--grow);margin-right:6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--app);padding:10px 18px;border-radius:14px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:30}
+.modal[hidden]{display:none}
+.modal>div{background:var(--app);border-radius:22px;padding:22px;max-width:360px;width:100%}
+.modal h3{font-size:20px;margin-bottom:8px}
+.modal p{color:var(--mute);margin:0 0 16px}
+.modal .row2{margin:0}
+</style>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><h3 id="mT">Log out?</h3><p id="mP">This deletes your plan, check-ins and photos from this device.</p><div class="row2"><button class="btn ghost sm" type="button" id="mNo">Cancel</button><button class="btn coral sm" type="button" id="mYes">Delete</button></div></div></div>
+<style>
+.topbar{flex:none;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--app)}
+.brand{display:flex;align-items:center;gap:9px;flex:1}.brand b,.nav-brand b{font:700 16px Sora,sans-serif;letter-spacing:-.01em}
+.wkc{font:700 12px Sora,sans-serif;background:var(--coral);color:#1d1400;border-radius:8px;padding:5px 9px;white-space:nowrap}
+.tb-coach{width:42px;height:42px;border-radius:99px;border:2px solid var(--forest);background:var(--mint);display:grid;place-items:end center;overflow:hidden;padding:0}
+.tb-coach .char{margin-bottom:-3px}
+.nav-brand,.nav-sigma{display:none}
+.hero-band{background:linear-gradient(140deg,#0a2366 0%,#1450d2 100%);color:#fff;padding:16px 18px 20px}
+.hb-in{max-width:1120px;margin:0 auto}
+.hb-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.lvl{display:inline-block;background:var(--coral);color:#1d1400;font:700 12px Sora,sans-serif;padding:5px 10px;border-radius:8px;letter-spacing:.02em}
+.hb-top .wk2{font:600 13px Inter,sans-serif;opacity:.9}
+.hb-talk{display:flex;align-items:flex-end;gap:8px}
+.hb-talk .char{flex:none;margin-bottom:-20px}
+.hb-say{background:#fff;color:#0b1b3a;border-radius:18px 18px 18px 4px;padding:11px 14px;font-size:15px;line-height:1.45;margin-bottom:12px;box-shadow:0 12px 28px -14px rgba(0,0,0,.5)}
+.hb-say .who{font:700 12px Sora,sans-serif;color:#1450d2;margin:0 0 2px}
+.xp{margin-top:18px}
+.xp-track{position:relative;display:flex;gap:3px;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.15)}
+.xp-track i{display:block;height:100%}
+.xp-track b{position:absolute;top:0;bottom:0;right:0;background:rgba(10,25,70,.72)}
+.xp-l{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-top:6px}
+.hb-next{margin:16px 0 8px;font-size:14px;opacity:.92}.hb-next b{opacity:1}
+.btn.light{background:#fff;color:#0b1b3a}
+.gstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gs{border:1.5px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.gs svg{width:26px;height:26px}
+.gs b{display:block;font:700 20px/1.1 Sora,sans-serif}.gs span{font-size:12px;color:var(--mute)}
+.normal{margin-top:14px;padding:12px 14px;border-left:4px solid var(--coral);background:var(--soft);border-radius:0 12px 12px 0;font-size:15px}
+.jgrid>div{display:none}.jgrid>div.on{display:block}
+.sig-strip{display:flex;align-items:flex-end;gap:10px;margin-bottom:16px}
+.sig-strip .char{flex:none}
+.say-s{background:var(--mint);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:15px;margin-bottom:8px}
+.say-s .who{font:700 12px Sora,sans-serif;color:var(--forest);margin:0 0 2px}
+.pcard{background:linear-gradient(140deg,#0a2366,#1450d2);color:#fff;border-radius:22px;padding:20px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px 14px;align-items:center}
+.pcard .av{width:64px;height:64px;font-size:28px;background:var(--coral);color:#1d1400}
+.pcard h1{font-size:22px;color:#fff;margin-bottom:6px}
+.pstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pstats div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}.pstats b{display:block;font:700 18px Sora,sans-serif}.pstats span{font-size:12px;opacity:.85}
+.two{display:grid;gap:0}
+.tour{position:absolute;inset:0;z-index:30;pointer-events:none}
+.dim{position:absolute;inset:0;background:rgba(4,12,36,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.spot{position:absolute;border-radius:18px;outline:3px solid #ffa21f;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,162,31,.18),0 20px 50px -10px rgba(0,0,0,.5);transition:all .45s cubic-bezier(.3,.7,.2,1);animation:spot 1.6s ease-in-out infinite}
+@keyframes spot{50%{outline-color:rgba(255,162,31,.3)}}
+.guide{position:absolute;display:flex;align-items:flex-end;gap:4px;pointer-events:auto;transition:top .5s cubic-bezier(.3,.7,.2,1),left .5s cubic-bezier(.3,.7,.2,1)}
+.guide.r{flex-direction:row-reverse}
+.guide .char{flex:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.4))}
+.gbub{flex:1;background:#fff;color:#0b1b3a;border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);margin-bottom:18px}
+.gbub .who{font:700 12px Sora,sans-serif;color:#c26f00;margin:0 0 3px}
+.gbub p{margin:0;font-size:14.5px;line-height:1.45}
+.gacts{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+#tourNext{border:0;border-radius:12px;background:#ffa21f;color:#1d1400;font-weight:700;font-size:14px;padding:10px 16px;min-height:44px}
+.gacts .x{background:none;border:0;color:#56627d;text-decoration:underline;font-size:13px;min-height:44px;padding:0}
+@media(min-width:960px){
+ .wrap{display:block;padding:0}
+ .app{height:100vh;border-radius:0;box-shadow:none;display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .app.nonav{grid-template-columns:minmax(0,1fr)}
+ .topbar{display:none!important}
+ .tabs{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:22px 14px 18px}
+ .tabs>button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:10px 14px;min-height:48px}
+ .nav-brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+ .nav-sigma{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px 10px;align-items:end;margin-top:auto;background:linear-gradient(140deg,#0a2366,#1450d2);color:#fff;border-radius:18px;padding:14px 14px 12px;overflow:hidden}
+ .nav-sigma b{display:block;font:700 14px Sora,sans-serif}.nav-sigma span{font-size:12px;opacity:.85}
+ .nav-sigma>span{margin-bottom:-14px}
+ .nav-sigma svg{width:52px;height:61px}
+ .nav-brand svg{width:30px;height:30px}
+ .hb-talk .char{width:132px;height:auto}
+ .hb-say{margin-bottom:22px}
+ .nav-sigma button{grid-column:1/-1;border:0;border-radius:10px;background:#ffa21f;color:#1d1400;font-weight:700;font-size:13px;min-height:40px;margin-top:8px}
+ .demo-bar{grid-column:2;grid-row:1}
+ .app.nonav .demo-bar{grid-column:1}
+ .scr{grid-column:2;grid-row:2}
+ .app.nonav .scr{grid-column:1;grid-row:1/3}
+ .pad{padding:32px 44px 48px;max-width:1160px;margin:0 auto}
+ .pad.narrow{max-width:760px}
+ .hero-band{padding:26px 44px 30px}
+ .hb-say{font-size:17px;padding:14px 18px}
+ .seg.full{display:none}
+ .jgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+ .jgrid>div{display:block}
+ .jgrid>.jt{border:1.5px solid var(--line);border-radius:22px;padding:22px}
+ .two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+ .coach{max-width:880px;margin:0 auto;border-inline:1px solid var(--line)}
+ .cmp,#cmpR{max-width:520px}
+ .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:center;padding:0 6vw}
+ .intro .stage{grid-row:1;grid-column:1;min-height:0;padding:0}
+ .intro .stage .char{width:min(360px,28vw);height:auto}
+ .intro .say{grid-row:1;grid-column:2;margin:0;max-width:560px;padding:26px 28px 18px}
+ .intro .say::before{top:50%;left:-9px;margin:-10px 0 0;border:10px solid transparent;border-left:0;border-right-color:var(--app)}
+ .say .line{font-size:23px;min-height:110px}
+ .intro-fine{grid-column:1/-1;grid-row:2}
+ .snd{top:24px;right:24px}
+}
+</style>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+{
+const KEY='stc.v1', DOC='https://manmatters.com';
+const P={
+ minox:{name:'Minoxidil (solution or foam)',role:'helps resting follicles wake up and stay in the growth phase longer',first:'month 3–4',judgeTxt:'month 6',judge:24},
+ fin:{name:'Finasteride (doctor-prescribed)',role:'lowers DHT, the hormone that shrinks follicles in pattern hair loss',first:'month 6',judgeTxt:'month 12',judge:48},
+ serum:{name:'Hair growth serum',role:'supports scalp and follicle health',first:'month 3',judgeTxt:'month 4',judge:16},
+ vit:{name:'Hair vitamins or biotin gummies',role:'fills nutritional gaps, and helps most if you were low to begin with',first:'month 3',judgeTxt:'month 3',judge:12},
+ shampoo:{name:'Anti-hair-fall shampoo',role:'keeps the scalp clean and supports the rest of the plan',first:'a few weeks (scalp feel)',judgeTxt:'month 2',judge:8},
+ oil:{name:'Hair oil',role:'conditions the hair and scalp',first:'month 2–3',judgeTxt:'month 3',judge:12}
+};
+const CONC={hairline:'Receding hairline',crown:'Thinning at the crown',overall:'Overall hair fall',early:'Early signs, preventing more'};
+const PH={
+ settle:{name:'Settling in',col:'var(--sage)',short:'building the habit',
+  now:()=> 'Your treatment is starting to act below the surface. Nothing visible is expected yet.',
+  normal:'No change in the mirror. Possibly mild tingling or dryness from topical products.',
+  todo:'Use it at the same time every day. Take your first photos now. They are your baseline.'},
+ doubt:{name:'The doubt zone',col:'var(--coral)',short:'the stretch where it is easiest to give up',
+  now:m=> m?'Follicles are switching into a new growth cycle. With minoxidil, some extra shedding between weeks 2 and 8 can be part of this.':'Your treatment is working on hair that hasn’t surfaced yet. Hair grows about 1 cm a month, so new growth takes time to show.',
+  normal:'Seeing no difference. Hearing that it’s a waste. Wondering if you should switch.',
+  todo:'Don’t judge it yet. Check in weekly, keep consistency above 80%, and bring doubts to the coach before acting on them.'},
+ signs:{name:'First signs',col:'var(--grow)',short:'when small changes can start to show',
+  now:()=> 'Hair fall often settles. Fine, short hairs may appear along the hairline or crown.',
+  normal:'Changes that are easier to see in photos than in the mirror. Progress that is slow and uneven.',
+  todo:'Take a photo every 4 weeks in the same light and angle, and compare it with week 1.'},
+ judge:{name:'Fair verdict',col:'var(--navy)',short:'time to judge with evidence',
+  now:()=> 'Your plan has had a fair trial.',
+  normal:'Results vary. Some people see regrowth, others see hair loss slow down or stop, which is also a result.',
+  todo:'Compare your first and latest photos, then review them with a Man Matters doctor: continue, or adjust the plan.'}
+};
+const ADH={all:1,most:.8,some:.5,rarely:.2};
+let S=load(), ui={view:S&&S.profile?'journey':'welcome',resp:null,pv:'crown',err:''}, ai=null, busy=false;
+const isIn=()=>!!(S&&S.profile&&!S.out);
+const $=id=>document.getElementById(id), scr=$('scr');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+function save(){if(!S||S.demo)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full or blocked: changes last for this visit only.')}}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function weekNow(){if(!S||!S.profile)return 1;const d=Math.round((today0()-parseD(S.profile.start))/864e5);return Math.max(1,Math.floor(d/7)+1)}
+function horizon(){let h=12;S.profile.products.forEach(k=>h=Math.max(h,P[k].judge));return h}
+function phases(){const H=horizon(),b=Math.min(12,H);return[{k:'settle',a:0,b:4},{k:'doubt',a:4,b},{k:'signs',a:b,b:H},{k:'judge',a:H,b:H+4}].filter(p=>p.b>p.a)}
+function phaseNow(){const e=weekNow()-1;const ps=phases();return ps.find(p=>e>=p.a&&e<p.b)||ps[ps.length-1]}
+function consistency(){const l=S.checkins.slice(-4);if(!l.length)return null;return Math.round(l.reduce((a,c)=>a+ADH[c.adh],0)/l.length*100)}
+const has=k=>S.profile.products.includes(k);
+function ctx(){const w=weekNow(),ph=phaseNow();return{w,ph,P:PH[ph.k],c:consistency(),H:horizon(),m:has('minox'),name:S.profile.name}}
+
+/* ---------- views ---------- */
+const ISHU=(z,c='')=>`<svg class="char ${c}" width="${z}" height="${z}" viewBox="0 0 120 124" aria-hidden="true"><ellipse cx="60" cy="121" rx="34" ry="3.5" fill="rgba(0,0,0,.22)"/><path d="M12 124c2-21 22-31 48-31s46 10 48 31z" fill="#262a35"/><path d="M45 93L60 124L75 93Q60 98 45 93Z" fill="#f5f7fb"/><path d="M56 96.5h8l-1.6 5.2h-4.8z" fill="#6e1626"/><path d="M57.6 101.7L55.2 117L60 123L64.8 117L62.4 101.7Z" fill="#8a1d31"/><path d="M50 93L56.5 101L52.5 94.5ZM70 93L63.5 101L67.5 94.5Z" fill="#fff" stroke="#d6dbe6" stroke-width=".8"/><path d="M43 92L57 124H49L38 98Z" fill="#1a1d26"/><path d="M77 92L63 124H71L82 98Z" fill="#1a1d26"/><path d="M26 108l9-2.5 1.2 4.2-9 2.5z" fill="#fff"/><rect x="51" y="78" width="18" height="17" rx="6" fill="#c98d63"/><ellipse cx="33.5" cy="57" rx="4" ry="6.5" fill="#d9a074"/><ellipse cx="86.5" cy="57" rx="4" ry="6.5" fill="#d9a074"/><path d="M35 44Q35 22 60 22Q85 22 85 44V62L82 77Q77 88 66 92H54Q43 88 38 77L35 62Z" fill="#e4ae82"/><path d="M36.5 64L39 76Q44 87 54 90.5H66Q76 87 81 76L83.5 64Q81 79 70 84Q60 87 50 84Q39 79 36.5 64Z" fill="#2a2028" opacity=".14"/><path d="M37 66L40 77Q45 87 54 90.5H66Q75 87 80 77L83 66" stroke="#c48a60" stroke-width="1.5" fill="none" opacity=".75"/><path d="M60 55v10.5q-2 2.2-4.6 1.4" stroke="#b57a52" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="49" cy="55" rx="3.4" ry="2.7" fill="#1d1a24"/><ellipse cx="71" cy="55" rx="3.4" ry="2.7" fill="#1d1a24"/><circle cx="50.1" cy="54.1" r="1" fill="#fff"/><circle cx="72.1" cy="54.1" r="1" fill="#fff"/><path d="M41.5 47.5q7-3 14 .2M64.5 45.5q7-4.5 14-1" stroke="#1d1a24" stroke-width="3.3" fill="none" stroke-linecap="round"/><path d="M49.5 75.5Q61 85.5 71.5 73.5Q61 79 49.5 75.5Z" fill="#fff" stroke="#3a2420" stroke-width="1.6" stroke-linejoin="round"/><path d="M72.5 72q2.2 1.2 2.1 3.6" stroke="#b57a52" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M33.5 50C30.5 29 40 13 60 11.5C80 11.5 91.5 28 86.5 50C85.5 42 83 36 79 31.5C72 27 66 26.5 60 28.5C54 26.5 47.5 27 41 31.5C37.5 35.5 35 42 33.5 50Z" fill="#17151d"/><path d="M44 31C47.5 22 54 16.5 62 14.5M54 29C57.5 20.5 64.5 16 72.5 16M65.5 28.5C70 21.5 76 19 82.5 22.5" stroke="#3c3747" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M49 18.5C55 15 63 13.8 70.5 15" stroke="rgba(255,255,255,.28)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+const SIGMA=(z,c='')=>`<svg class="char ${c}" width="${z}" height="${Math.round(z*7/6)}" viewBox="0 0 120 140" aria-hidden="true"><path d="M44 88Q30 94 15 101Q3 108 1 140H119Q117 108 105 101Q90 94 76 88Z" fill="#c98c60"/><path d="M15 101Q24 113 21 134M105 101Q96 113 99 134" stroke="#9c6440" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M26 111Q42 102 58 110Q59 124 46 128Q32 128 26 119" fill="#d29a6d" stroke="#9c6440" stroke-width="2.4" stroke-linejoin="round"/><path d="M94 111Q78 102 62 110Q61 124 74 128Q88 128 94 119" fill="#d29a6d" stroke="#9c6440" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 110V140M50 134h7M63 134h7" stroke="#9c6440" stroke-width="2.2" stroke-linecap="round"/><path d="M38 98Q49 102 57 99M63 99Q71 102 82 98" stroke="#a86b46" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M44 84h32v12q-16 7-32 0z" fill="#b47650"/><path d="M39 91H48Q51 104 60 106Q69 104 72 91H81Q83 103 95 109L97 140H23L25 109Q37 103 39 91Z" fill="#0b2a6f" stroke="#ffa21f" stroke-width="2" stroke-linejoin="round"/><path d="M28 116Q43 109 57 116M92 116Q77 109 63 116M32 127Q45 131 56 126M88 127Q75 131 64 126" stroke="#06184a" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="30.5" cy="56" rx="4" ry="7" fill="#c58659"/><ellipse cx="89.5" cy="56" rx="4" ry="7" fill="#c58659"/><path d="M33 40Q33 23 60 23Q87 23 87 40L89 61L84 87L72 99H48L36 87L31 61Z" fill="#d6996b"/><path d="M31 61L36 87L48 99H72L84 87L89 61" fill="none" stroke="#8f5a38" stroke-width="3.2" stroke-linejoin="round"/><path d="M38 64L43 80" stroke="#b97b52" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M82 64L77 80" stroke="#b97b52" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M60 92v5" stroke="#8f5a38" stroke-width="2.2" stroke-linecap="round"/><path d="M41 97Q60 127 79 97" stroke="#ffc531" stroke-width="2.6" fill="none"/><circle cx="60" cy="112" r="3.6" fill="#ffc531" stroke="#c99400" stroke-width="1"/><path d="M29 43C27 20 43 10 62 10C81 10 95 20 91 43C88 35 81 31 72 31C66 35 55 36 46 34C39 35 33 38 29 43Z" fill="#14121c"/><path d="M36 42h19M65 42h19" stroke="#14121c" stroke-width="3.5" stroke-linecap="round"/><rect x="34" y="45" width="23" height="12" rx="4" fill="#0b1b3a"/><rect x="63" y="45" width="23" height="12" rx="4" fill="#0b1b3a"/><path d="M57 49h6" stroke="#0b1b3a" stroke-width="3"/><path d="M38 48.5h8" stroke="#7fa6ff" stroke-width="2" stroke-linecap="round"/><path d="M60 57v12l-3.5 3" stroke="#9c6440" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M51 82q10 4 19-3" stroke="#3a2420" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>`;
+const WHO={ishu:{n:'Ishu',f:ISHU},sigma:{n:'Sigma Man',f:SIGMA}};
+const INTRO=[['ishu','Hey chad! I’m Ishu. I built this app for Man Matters customers like you.'],['ishu','Here’s the truth: hair treatment works slowly. Quitting happens fast.'],['ishu','Guys start a plan, see no change in the mirror for months, hear “it’s a waste” from everyone, and quit right before it could work.'],['ishu','This app gets you through that stretch: what’s normal each week, weekly check-ins, progress photos, and a coach for every doubt.']];
+const HAND=[['ishu','That’s the app, chad. But I’m just the host.'],['ishu','The guy who’ll handle your day to day, every check-in, every doubt, every excuse, is… Sigma Man!'],['sigma','Listen up, chad. I don’t do excuses. You show up every week, I get you through the slow part. That’s the deal.'],['ishu','You’re in good hands. I’m out. Bye, chad!']];
+function seen(){try{return localStorage.getItem('stc.seen')==='1'}catch(e){return false}}
+function markSeen(){try{localStorage.setItem('stc.seen','1')}catch(e){}}
+function vIntro(){const hand=ui.im==='hand',L=hand?HAND:INTRO,n=L.length,i=Math.min(ui.il||0,n),last=i>=n,sn=seen();
+const [w,txt]=last?(hand?['sigma','Alright, chad. Let’s set you up.']:sn?['sigma','Back for round two, chad? Tour again, or straight to the grind?']:['ishu','Let me show you around. Meet Revant: week 7, thinking of quitting. Watch how the app helps him.']):L[i],who=WHO[w];
+const acts=hand?'<button class="btn coral" type="button" data-act="handdone">Set me up</button>':`<button class="btn coral" type="button" data-act="tour0">${sn?'Take the tour':'Start the tour'}</button>${sn?'<button class="btn ghost" type="button" data-act="skipset">Skip, set me up</button>':''}`;
+return`<section class="intro" ${last?'':'data-act="inext"'}><button class="snd" type="button" data-act="mute" aria-label="${muted?'Turn sound on':'Mute sound'}">${SPK(!muted)}</button><div class="stage">${who.f(172,'bob enter')}</div>
+<div class="say"><p class="who ${w}">${who.n}</p><p class="line" id="line" data-who="${w}" data-full="${esc(txt)}"></p>
+${last?`<div class="say-acts">${acts}</div>`:'<p class="tap">Tap to continue ▸</p>'}
+<div class="dots" aria-hidden="true">${Array.from({length:n+1},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
+<p class="fine intro-fine">Concept for Man Matters customers · not an official Man Matters app</p></section>`}
+function vWelcome(){const nm=S&&S.profile&&S.profile.name;
+return`<section class="intro"><div class="stage">${SIGMA(150,'bob')}</div>
+<div class="say"><p class="who sigma">Sigma Man</p><p class="line" style="min-height:0">Back on the grind, chad? Respect. Your progress waited for you.</p>
+<div class="say-acts"><button class="btn pri" type="button" data-act="login">Log in${nm?' as '+esc(nm):''} \u00B7 week ${weekNow()}</button><button class="btn ghost" type="button" data-act="demo">Take the tour again</button><button class="btn ghost" type="button" data-act="fresh">Not you? Start fresh</button></div></div>
+<p class="fine intro-fine">Concept for Man Matters customers \u00B7 not an official Man Matters app</p></section>`}
+let AC=null,muted=false;try{muted=localStorage.getItem('stc.mute')==='1'}catch(e){}
+function unlock(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){AC=null}}
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+function tone(f,t0,d,type,v){if(!AC||muted||AC.state!=='running')return;try{const c=AC,t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function sweep(f0,f1,t0,d,type,v){if(!AC||muted||AC.state!=='running')return;try{const c=AC,t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.9);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function pluck(f,t0,v,d){tone(f,t0,d||.32,'sine',v);tone(f*3.98,t0,.06,'sine',v*.2)}
+const PHI=[523,587,659,784,880,1047],PLO=[262,294,330,392,440,523];
+const SFX={ishu:()=>{pluck(784,0,.11,.3);pluck(1047,.1,.12,.45)},
+ sigma:()=>{tone(98,0,.2,'triangle',.2);tone(196,0,.12,'sine',.05);tone(131,.18,.42,'triangle',.24);tone(262,.18,.16,'sine',.06)},
+ pop:()=>sweep(300,620,0,.1,'sine',.08),
+ blip:w=>{const a=w==='sigma'?PLO:PHI;pluck(a[Math.floor(Math.random()*a.length)],0,w==='sigma'?.07:.045,.14)},
+ ok:()=>{[523,659,784,1047].forEach((f,i)=>pluck(f,i*.085,.09,.4))}};
+function setMute(m){muted=m;try{localStorage.setItem('stc.mute',m?'1':'0')}catch(e){}}
+const SPK=on=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+let typer=null;
+function typeLine(){const el=$('line');if(!el)return;const full=el.dataset.full,w=el.dataset.who;clearInterval(typer);typer=null;if(SFX[w])SFX[w]();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=full;return}
+ let k=0,n=0;typer=setInterval(()=>{k+=2;el.textContent=full.slice(0,k);if(++n%4===0&&k>4&&full[k]!==' ')SFX.blip(w);if(k>=full.length){clearInterval(typer);typer=null}},24)}
+
+function vOnboard(){const p=S&&S.profile||{concern:'',products:[],start:ymd(today0()),name:'',age:''};const t=ymd(today0()),ed=!!(S&&S.profile),mn=new Date(today0());mn.setDate(mn.getDate()-730);
+return`<div class="pad narrow"><button class="backbtn" type="button" data-act="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="hd"><div><p class="sub">${S&&S.profile?'Edit your plan':'Set up in 30 seconds'}</p><h1>Your treatment plan</h1></div></div>
+<form class="f" id="obf" novalidate>
+<fieldset><legend>What are you treating?</legend><div class="opts">${Object.entries(CONC).map(([k,v])=>`<label class="opt"><input type="radio" name="concern" value="${k}" ${p.concern===k?'checked':''}><span>${v}</span></label>`).join('')}</div></fieldset>
+<fieldset><legend>Which Man Matters products are you using?</legend><div class="opts">${Object.entries(P).map(([k,v])=>`<label class="opt"><input type="checkbox" name="products" value="${k}" ${p.products.includes(k)?'checked':''}><span>${v.name}</span></label>`).join('')}</div></fieldset>
+<label><span style="display:block;font-weight:600;margin-bottom:10px">How old are you?</span><input class="txt" type="number" name="age" min="18" max="80" inputmode="numeric" value="${esc(p.age||'')}" required></label>
+${ed?`<div class="card" style="margin:0"><p class="lbl">Treatment started \u00B7 locked</p><p><b>${parseD(p.start).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</b> \u00B7 week ${weekNow()}</p><p class="fine" style="margin:4px 0 10px">Locked so your timeline stays honest.</p><button class="btn ghost sm" type="button" data-act="restart" style="width:100%">Restarted treatment? Start from week 1</button></div>`:`<label><span style="display:block;font-weight:600;margin-bottom:10px">When did you start treatment?</span><input class="txt" type="date" name="start" value="${esc(p.start)}" min="${ymd(mn)}" max="${t}" required><span class="fine" style="display:block;margin-top:6px">Within the last 2 years. This gets locked once you save.</span></label>`}
+<label><span style="display:block;font-weight:600;margin-bottom:10px">What should we call you? <span style="color:var(--mute);font-weight:400">(optional)</span></span><input class="txt" type="text" name="name" maxlength="24" value="${esc(p.name)}" autocomplete="given-name"></label>
+${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}
+<button class="btn pri" type="submit">${S&&S.profile?'Save changes':'Show my journey'}</button>
+<p class="fine">Your progress is saved on this device. Log out any time, and logging back in brings everything back. General information, not medical advice.</p>
+
+</form></div>`}
+
+function ring(){const ps=phases(),H=horizon(),T=H+4,e=Math.min(weekNow()-1,T-.01),C=2*Math.PI*90;let out='';
+ps.forEach(p=>{const st=p.a/T*C,len=(p.b-p.a)/T*C-4,done=Math.max(0,Math.min(e-p.a,p.b-p.a))/T*C;
+out+=`<circle cx="110" cy="110" r="90" fill="none" stroke="${PH[p.k].col}" stroke-opacity=".22" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${C}" stroke-dashoffset="${(-st).toFixed(1)}" transform="rotate(-90 110 110)"/>`;
+if(done>0)out+=`<circle cx="110" cy="110" r="90" fill="none" stroke="${PH[p.k].col}" stroke-width="16" stroke-dasharray="${Math.min(done,len).toFixed(1)} ${C}" stroke-dashoffset="${(-st).toFixed(1)}" transform="rotate(-90 110 110)"/>`});
+const a=e/T*2*Math.PI-Math.PI/2,x=110+90*Math.cos(a),y=110+90*Math.sin(a);
+out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="var(--app)" stroke="var(--ink)" stroke-width="4"/>`;
+return`<div class="ringbox"><svg viewBox="0 0 220 220" role="img" aria-label="Week ${weekNow()} of ${H}">${out}</svg><div class="ring-c"><span>Week</span><b>${weekNow()}</b><span>of ${H}</span></div></div>`}
+
+function nextMilestone(w,H){if(w<=4)return['Week 5','You move into the doubt zone. Knowing it’s coming is half the battle.',5];if(w<=12&&H>12)return['Week 13','Hair fall often settles and first signs can start to show.',13];if(w<=H)return[`Week ${H+1}`,'Your plan has had a fair trial. Time for an evidence-based verdict.',H+1];return['Doctor review','Compare photos and decide with a Man Matters doctor.',w]}
+
+const SH={settle:{now:()=>'Working below the surface. Nothing visible yet.',normal:'No change in the mirror.',todo:'Use it daily. Take your first photos.'},
+ doubt:{now:m=>m?'Extra shedding can happen now. It’s often temporary.':'New hair is growing but hasn’t surfaced yet.',normal:'Seeing no change, and doubting it.',todo:'Don’t judge yet. Keep going and check in weekly.'},
+ signs:{now:()=>'Hair fall often settles. Fine new hairs may appear.',normal:'Slow, uneven change, clearer in photos.',todo:'Take a photo every 4 weeks.'},
+ judge:{now:()=>'Your plan has had a fair trial.',normal:'Slowed hair loss is a result too.',todo:'Compare photos, then see a doctor.'}};
+function nextStep(x){const last=S.checkins[S.checkins.length-1],ck=S.checkins.some(c=>c.week===x.w),due=S.photos.length?Math.max(...S.photos.map(p=>p.week))+4:x.w;
+ if(last&&last.mood==='quit'&&!ck)return{t:'You felt like quitting last week',d:'Talk it through before you decide anything.',b:'Talk it through',a:'ask',q:'switch',cls:'coral',bg:'var(--coral-s)'};
+ if(!ck)return{t:'This week’s check-in',d:'3 taps, about 20 seconds.',b:'Check in now',a:'go',v:'checkin',cls:'pri'};
+ if(due<=x.w)return{t:'Progress photo due',d:'Same light and angle as last time.',b:'Add a photo',a:'go',v:'progress',cls:'pri'};
+ return{t:'You’re all set this week',d:'Got a doubt? Ask before you act on it.',b:'Ask the coach',a:'go',v:'coach',cls:'ghost'}}
+const LVL={settle:1,doubt:2,signs:3,judge:4};
+const ICO={flame:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 2-4.5 2-7 1.5 1 2 2.5 2 4 1.5-1.5 1.5-5 1-8z" fill="#ffa21f"/></svg>',target:'<svg viewBox="0 0 24 24" fill="none" stroke="#1450d2" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="#1450d2"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#1450d2" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+function streak(){const ws=[...new Set(S.checkins.map(c=>c.week))].sort((a,b)=>b-a);if(!ws.length)return 0;let n=1;for(let i=1;i<ws.length;i++){if(ws[i]===ws[i-1]-1)n++;else break}return n}
+function sigLine(x){const w=x.w;let t;
+ if(x.ph.k==='settle')t=`Week ${w}, chad. Nothing visible yet, and that’s normal. Use it daily and take your baseline photos.`;
+ else if(x.ph.k==='doubt')t=`Week ${w}, chad. Doubt zone. ${x.m?'Extra shedding can show up now, and it’s often temporary.':'New hair is growing under the surface.'} Don’t judge yet.`;
+ else if(x.ph.k==='signs')t=`Week ${w}, chad. First-signs territory. Hair fall often settles now. Trust photos, not the mirror.`;
+ else t=`Week ${w}, chad. Fair-verdict time. Compare your photos and get a doctor review.`;
+ if(S.profile.concern==='early')t+=' For you, nothing changing = winning.';return t}
+function xpbar(x){const H=x.H,pct=Math.min(100,Math.max(0,(x.w-1)/H*100));return`<div class="xp" role="img" aria-label="Week ${x.w} of ${H}"><div class="xp-track">${phases().filter(p=>p.k!=='judge').map(p=>`<i style="flex:${p.b-p.a};background:${PH[p.k].col}"></i>`).join('')}<b style="left:${pct.toFixed(1)}%"></b></div><div class="xp-l"><span>Week 1</span><span>Week ${H}: verdict</span></div></div>`}
+function vJourney(){const x=ctx(),[mt,md,mw]=nextMilestone(x.w,x.H),n=nextStep(x),sh=SH[x.ph.k],gap=Math.max(0,mw-x.w),jt=ui.jt==='time'?'time':'week',st=streak();
+const seg=`<div class="seg full" role="tablist" aria-label="Journey sections">${[['week','This week'],['time','Timeline']].map(([k,t])=>`<button type="button" role="tab" data-act="jt" data-v="${k}" aria-selected="${jt===k}" aria-pressed="${jt===k}">${t}</button>`).join('')}</div>`;
+const band=`<section class="hero-band"><div class="hb-in"><div class="hb-top"><span class="lvl">LVL ${LVL[x.ph.k]} · ${esc(x.P.name)}</span><span class="wk2">${x.name?esc(x.name)+' · ':''}Week ${x.w} / ${x.H}</span></div>
+<div class="hb-talk">${SIGMA(92)}<div class="hb-say"><p class="who">Sigma Man</p>${sigLine(x)}</div></div>${xpbar(x)}
+<p class="hb-next">Next step · <b>${n.t}</b></p><button class="btn ${n.cls==='ghost'?'light':'coral'} hb-btn" type="button" data-act="${n.a}" ${n.q?`data-q="${n.q}"`:''} ${n.v?`data-v="${n.v}"`:''}>${n.b}</button></div></section>`;
+const week=`<div class="gstats"><div class="gs">${ICO.flame}<div><b>${st} wk</b><span>Check-in streak</span></div></div><div class="gs">${ICO.target}<div><b>${x.c===null?'–':x.c+'%'}</b><span>Consistency</span></div></div><div class="gs">${ICO.cam}<div><b>${S.photos.length}</b><span>Photos</span></div></div></div>
+<div class="normal"><b>Normal right now:</b> ${sh.normal}</div>`;
+const time=`${ring()}<p class="mile">Next: <strong>${mt}</strong>${gap?` in ${gap} week${gap===1?'':'s'}`:''}</p>
+<div class="phl">${phases().map(p=>{const on=p.k===x.ph.k,c=PH[p.k];return`<div class="ph${on?' on':''}" style="--c:${c.col}"><i></i><div><p class="lbl">LVL ${LVL[p.k]} · ${p.k==='judge'?'Week '+(p.a+1)+' onward':'Weeks '+(p.a+1)+'–'+p.b}${on?' · you are here':''}</p><h3>${c.name}</h3><p>${on?c.now(x.m):SH[p.k].now(x.m)}</p></div></div>`}).join('')}</div>`;
+return`${band}<div class="pad">${seg}<div class="jgrid" style="margin-top:16px"><div class="jw${jt==='week'?' on':''}">${week}</div><div class="jt${jt==='time'?' on':''}">${time}</div></div></div>`}
+
+function vProfile(){const x=ctx(),nm=S.profile.name||'',ini=(nm.trim()[0]||'?').toUpperCase(),fd=v=>parseD(v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+return`<div class="pad"><div class="two"><div><div class="pcard"><div class="av" aria-hidden="true">${esc(ini)}</div><div><h1>${nm?esc(nm):'Chad'}</h1><span class="lvl">LVL ${LVL[x.ph.k]} · ${esc(x.P.name)}</span></div>
+<div class="pstats"><div><b>${x.w}/${x.H}</b><span>Week</span></div><div><b>${streak()} wk</b><span>Streak</span></div><div><b>${x.c===null?'–':x.c+'%'}</b><span>Consistency</span></div></div></div>
+<div class="card"><div class="kv"><span>Account</span><b>${S.demo?'Demo':'Saved on this device'}</b></div><div class="kv"><span>Joined</span><b>${fd(S.joined||S.profile.start)}</b></div><div class="kv"><span>Treatment started</span><b>${fd(S.profile.start)}</b></div>${S.profile.age?`<div class="kv"><span>Age</span><b>${S.profile.age}</b></div>`:''}<div class="kv"><span>Treating</span><b>${CONC[S.profile.concern]}</b></div></div></div>
+<div><div class="card" style="margin-top:0"><h3>My plan</h3>${S.profile.products.map(k=>`<div class="prod"><div>${P[k].name}<small>${P[k].role}</small></div><div class="when">Judge at<br>${P[k].judgeTxt}</div></div>`).join('')}</div>
+<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>
+<a class="btn ghost" href="${DOC}" target="_blank" rel="noopener" style="margin-top:10px">Talk to a Man Matters doctor</a>
+${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="margin-top:10px">Take the app tour</button>'}
+<button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound effects: ${muted?'Off':'On'}</button>
+<button class="btn coral" type="button" data-act="logout" style="margin-top:10px">${S.demo?(ui.own?'Back to my journey':'Set up my own journey'):'Log out'}</button>
+<p class="fine" style="margin-top:12px">${S.demo?'This is sample data for the demo. Exiting returns you to your own journey, if you have one.':'Your progress is saved on this device. Logging back in brings it all back.'} General information, not medical advice.</p></div></div></div>`}
+const Q=[['adh','How often did you use your plan this week?',[['all','Every day'],['most','Most days'],['some','Some days'],['rarely','Barely']]],
+['fall','Hair fall compared with last week',[['less','Less'],['same','About the same'],['more','More']]],
+['mood','How do you feel about the treatment?',[['good','Confident'],['unsure','Unsure'],['quit','Ready to quit']]]];
+function vCheckin(){const w=weekNow(),done=S.checkins.find(c=>c.week===w);
+const hist=S.checkins.slice(-6).reverse();
+return`<div class="pad"><div class="sig-strip">${SIGMA(60)}<div class="say-s"><p class="who">Sigma Man</p>${done?'Logged this week, chad. Update it if something changed.':'3 taps, chad. Be honest. I can handle it.'}</div></div><h1 style="font-size:26px;margin-bottom:16px">Week ${w} check-in</h1><div class="two"><div>
+${ui.resp?`<div class="saved" style="background:${ui.resp.bg}"><p class="lbl">Saved ✓</p><h3>${esc(ui.resp.title)}</h3>${ui.resp.paras.map(p=>`<p>${esc(p)}</p>`).join('')}${ui.resp.acts.map(a=>`<button class="btn ${a.cls||'pri'} sm" type="button" data-act="${a.act}" ${a.q?`data-q="${a.q}"`:''}>${esc(a.label)}</button>`).join('')}</div>`:''}
+<form class="f" id="ckf">${Q.map(([n,l,os])=>`<fieldset><legend>${l}</legend><div class="opts">${os.map(([v,t])=>`<label class="opt"><input type="radio" name="${n}" value="${v}" ${done&&done[n]===v?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>`).join('')}
+<label><span style="display:block;font-weight:600;margin-bottom:10px">Anything else? <span style="color:var(--mute);font-weight:400">(optional)</span></span><textarea class="txt" name="note" maxlength="280" placeholder="e.g. travelled for 3 days, forgot my serum">${esc(done?done.note:'')}</textarea></label>
+${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}
+<button class="btn pri" type="submit">${done?'Update check-in':'Save check-in'}</button></form></div><div>
+${hist.length?`<div class="card"><h3>Recent weeks</h3>${hist.map(c=>`<div class="prod"><div>Week ${c.week}<small>${{all:'Every day',most:'Most days',some:'Some days',rarely:'Barely'}[c.adh]} · fall ${c.fall==='same'?'about the same':c.fall}</small></div><div class="when" style="color:${c.mood==='quit'?'var(--coral)':'inherit'}">${{good:'Confident',unsure:'Unsure',quit:'Ready to quit'}[c.mood]}</div></div>`).join('')}</div>`:''}</div></div></div>`}
+
+function respond(c){const x=ctx(),r={title:'Logged. Sigma energy, chad.',paras:[],acts:[]};
+if(c.mood==='quit'){r.title='Quit? Not on my watch, chad.';r.paras.push(`Week ${x.w} is the doubt zone. Feeling this way here usually means no results yet, not that it failed.`,`Your fair verdict comes at week ${x.H}. Switching now restarts the clock.`);r.acts.push({label:'Talk it through with the coach',act:'ask',q:'switch',cls:'coral'})}
+else if(c.fall==='more'&&x.m&&x.w<=12){r.title='Shedding can be part of it, chad';r.paras.push('With minoxidil, old hairs can shed to make way for new ones. It often settles by weeks 8–12.','Patches, a sore scalp, or heavy shedding past week 12? See a doctor.');r.acts.push({label:'Ask the coach about shedding',act:'ask',q:'shed',cls:'pri'})}
+else if(c.adh==='some'||c.adh==='rarely'){r.title='Consistency is the whole game, chad';r.paras.push('Gaps slow the cycle down. Tie your routine to something daily, like brushing your teeth at night.');r.acts.push({label:'Get tips from the coach',act:'ask',q:'missed',cls:'pri'})}
+else{const[mt]=nextMilestone(x.w,x.H);r.paras.push(`Week ${x.w}${x.c!==null?`, ${x.c}% consistent`:''}. That’s a fair trial in progress. Next up: ${mt}.`)}
+r.bg=c.mood==='quit'?'var(--coral-s)':'var(--mint)';return r}
+
+function vProgress(){const w=weekNow(),list=S.photos.filter(p=>p.view===ui.pv).sort((a,b)=>a.week-b.week||a.date.localeCompare(b.date));
+const f=list[0],l=list[list.length-1],due=S.photos.length?Math.max(...S.photos.map(p=>p.week))+4:w;
+return`<div class="pad"><div class="sig-strip">${SIGMA(60)}<div class="say-s"><p class="who">Sigma Man</p>Mirrors lie, chad. Photos don’t.</div></div><h1 style="font-size:26px;margin-bottom:16px">Progress photos</h1><div class="two"><div>
+<div class="seg" role="group" aria-label="Photo angle"><button type="button" data-act="pv" data-v="crown" aria-pressed="${ui.pv==='crown'}">Crown</button><button type="button" data-act="pv" data-v="front" aria-pressed="${ui.pv==='front'}">Hairline</button></div>
+<div style="margin-top:14px">${list.length>=2?`<div class="cmp" id="cmp"><img src="${esc(f.src)}" alt="Week ${f.week} photo"><div class="cmp-top" id="cmpTop" style="clip-path:inset(0 0 0 50%)"><img src="${esc(l.src)}" alt="Week ${l.week} photo"></div><div class="cmp-line" id="cmpLine" style="left:50%"></div><span class="cmp-tag l">Week ${f.week}</span><span class="cmp-tag r">Week ${l.week}</span></div>
+<input type="range" id="cmpR" min="0" max="100" value="50" aria-label="Slide to compare week ${f.week} and week ${l.week}">
+<p class="fine">${S.profile.concern==='early'?'You’re preventing, so the goal is for these to look the same. No new thinning means it’s working. ':''}${l.week-f.week<12?`${l.week-f.week} weeks apart. Little or no difference this early is normal: hair grows about 1 cm a month.`:`${l.week-f.week} weeks apart. Look at density at the ${ui.pv==='crown'?'crown':'hairline'}, not length.`}</p>`
+:`<div class="empty"><p style="margin:0 0 4px;font-weight:600;color:var(--ink)">${list.length?'One more photo to compare':'No '+(ui.pv==='crown'?'crown':'hairline')+' photos yet'}</p><p style="margin:0">Add one now and another every 4 weeks. You’ll get a side-by-side comparison here.</p></div>`}</div>
+</div><div>
+<button class="btn pri" type="button" data-act="photo" style="margin-top:14px">Add ${ui.pv==='crown'?'crown':'hairline'} photo for week ${w}</button>
+<p class="fine" style="margin-top:8px;text-align:center">${due>w?`Next photo due in week ${due}`:'A photo is due now'} · photos never leave this device</p>
+${list.length?`<div class="gal">${list.map(p=>`<figure><img src="${esc(p.src)}" alt="Week ${p.week}"><figcaption>Week ${p.week}</figcaption><button type="button" data-act="delph" data-id="${esc(p.id)}" aria-label="Delete week ${p.week} photo">×</button></figure>`).join('')}</div>`:''}
+<p class="fine" style="margin-top:14px">Tip: Same room, light and angle. Dry hair, styled the same way. For the crown, use a second mirror or ask someone.</p></div></div></div>`}
+
+const CHIPS=[['results','When will I see results?'],['shed','My hair fall increased'],['switch','Should I switch products?'],['waste','A friend says it’s a waste'],['transplant','Thinking about a transplant'],['toomany','Too many products?'],['missed','I missed a few days'],['stop','Can I ever stop?'],['side','Itching or side effects']];
+function vCoach(){if(!S.chat.length){const x=ctx();S.chat.push({r:'c',p:[`Week ${x.w}, chad. ${x.P.name}. ${x.ph.k==='doubt'?'This is where people fold. Sigmas don’t.':'Stay locked in.'} What’s on your mind?`]});save()}
+return`<div class="coach"><div class="coach-hd">${SIGMA(40)}<div><b>Sigma Man</b><span>${ai?'Live on Claude':'Your coach'} · week ${weekNow()}</span></div></div><div class="msgs" id="msgs">${S.chat.map(bubble).join('')}</div>
+<p class="fine">${ai?'<span class="ai-dot"></span>Live AI on · ':''}General information, not medical advice.</p>
+<div class="chips" role="group" aria-label="Common questions">${CHIPS.map(([k,t])=>`<button type="button" data-act="ask" data-q="${k}">${t}</button>`).join('')}</div>
+<form class="ask" id="askf"><input class="txt" name="q" placeholder="Ask about your treatment…" autocomplete="off" maxlength="400" aria-label="Your question"><button class="btn pri" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>`}
+function bubble(m){return`<div class="msg ${m.r}">${m.p.filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${m.a&&m.a.length?`<div class="acts">${m.a.map(a=>a.href?`<a class="btn pri" href="${a.href}" target="_blank" rel="noopener">${esc(a.label)}</a>`:`<button class="btn ghost" type="button" data-act="go" data-v="${a.go}">${esc(a.label)}</button>`).join('')}</div>`:''}</div>`}
+
+/* ---------- coach brain ---------- */
+const RX=[['side',/itch|red(ness)?\b|rash|burn|irritat|dandruff|flak|side.?effect|libido|dizz|heart|palpitat|swell|chest|headache|faint/i],
+['stop',/(can.?t|cannot|never|ever) stop|stop.{0,20}(worse|fall|bald)|dependen|addict|forever|for life|lifelong/i],
+['transplant',/transplant|surgery|graft|\bfue\b|\bfut\b/i],
+['shed',/shed|more hair|hair ?fall.{0,20}(increas|more|worse)|losing more|clump|falling more/i],
+['toomany',/too many|so many|2 or 3|two or three|fewer products|cut down|only (two|2|three|3)/i],
+['missed',/miss|forgot|skipp|lazy|travel|break/i],
+['waste',/waste|scam|doesn.?t work|not work|useless|fake|friend|uncle|youtube|instagram|reddit|people say|everyone says/i],
+['switch',/switch|change|another product|different product|stop|quit|give up/i],
+['me',/how am i|am i doing|my progress|my stats|my data|summary|is it working for me|my status/i],
+['gym',/creatine|protein|whey|gym|steroid|supplement stack|workout/i],
+['diet',/diet|food|eat|iron|zinc|vitamin d|nutrition|meal/i],
+['stress',/stress|anxiety|tension|exam|pressure/i],
+['sleep',/sleep|insomnia|late night|night shift/i],
+['oil',/\boil|massage|onion|rosemary/i],
+['results',/when|how long|result|see (a )?change|working|progress/i],
+['hi',/^\s*(hi+|hey+|hello|yo|sup|hola|namaste)\b/i],
+['thanks',/thank|thx|\bty\b|appreciate/i],
+['who',/who are you|what are you|your name|are you (a )?(bot|ai|human)/i]];
+function trend(){const l=S.checkins.slice(-3);if(l.length<2)return null;return{fall:l.map(c=>c.fall).join(' \u2192 '),mood:l.map(c=>({good:'confident',unsure:'unsure',quit:'ready to quit'})[c.mood]).join(' \u2192 '),n:l.length}}
+function intent(t){for(const[k,r]of RX)if(r.test(t))return k;return null}
+const OPEN={gym:()=>'Gym talk. My favourite, chad.',diet:()=>'Fuel matters, chad. But it\u2019s not magic.',stress:()=>'Stress is the silent opponent, chad.',sleep:()=>'Sleep is a cheat code, chad.',oil:()=>'The oil debate. Let\u2019s settle it, chad.',me:()=>'Report card time, chad.',results:()=>'Patience, chad. Sigmas play the long game.',shed:()=>'Shedding, chad? Old hairs clocking out. Don\u2019t panic.',waste:()=>'Your friend\u2019s opinion has zero clinical trials, chad.',switch:x=>x.w<12?`Switch at week ${x.w}, chad? Bold. Also wrong.`:'Fair question, chad. Let\u2019s check the evidence.',transplant:x=>`Surgery talk at week ${x.w}? Relax, chad. Sigmas don\u2019t panic.`,toomany:()=>'Every product has a job, chad. Like a squad.',missed:()=>'Missed a few days, chad? Happens. Missing the comeback doesn\u2019t.',stop:()=>'Straight answer, chad. No jokes on this one.',side:()=>'Serious one, chad. Listen up.'};
+function reply(k){const r=reply0(k),o=OPEN[k];if(o)r.p.unshift(o(ctx()));return r}
+function reply0(k){const x=ctx(),ps=S.profile.products,doc={label:'Talk to a Man Matters doctor',href:DOC},tr=trend(),left=Math.max(0,x.H-x.w);
+const cl=x.c===null?null:x.c;
+switch(k){
+case'me':return{p:[`Week ${x.w} of ${x.H}: ${x.P.name}. ${left?left+' weeks to your fair verdict.':'Verdict time.'}`,x.c===null?'No check-ins yet. I can\u2019t judge what I can\u2019t see, chad.':`Consistency: ${x.c}% over your last ${Math.min(4,S.checkins.length)} check-in${S.checkins.length===1?'':'s'}. ${x.c>=80?'That\u2019s sigma behaviour.':'Below 80%. That\u2019s the first thing to fix.'}`,tr?`Hair fall over your last ${tr.n} check-ins: ${tr.fall}. Your mood: ${tr.mood}.`:'',`Photos logged: ${S.photos.length}. ${S.photos.length<2?'Get two in the same angle so we can compare.':'Compare them in Progress, not the mirror.'}`],a:[{label:'Open progress photos',go:'progress'}]};
+case'gym':return{p:['Lifting is fine for your hair. Keep training.','Creatine: one small study saw DHT go up in rugby players, but no study has shown it causes hair loss. If it worries you, ask a Man Matters doctor before dropping it.','Steroids and testosterone boosters are a different story. Those can speed up pattern hair loss. Ask a doctor before touching them.'],a:[doc]};
+case'diet':return{p:['Food fixes hair mainly when something is missing. Protein, iron, zinc and vitamin D are the usual suspects.','Crash diets and sudden weight loss can trigger shedding a couple of months later. Eat enough, and get protein at every meal.','If you think you\u2019re deficient, a blood test beats guessing. Man Matters offers one with a doctor review.'],a:[doc]};
+case'stress':return{p:['Real talk: heavy stress can trigger a temporary shedding phase, usually showing up 2 to 3 months after the stressful period.','It usually recovers once things settle. Sleep, training and a routine you don\u2019t skip are your best tools.',`Don\u2019t let a stress shed convince you the plan failed. You\u2019re in week ${x.w}; judge it at week ${x.H}.`],a:[]};
+case'sleep':return{p:['Sleep is when your body repairs. Wrecked sleep means more stress, and stress can mean more shedding.','Aim for 7 to 8 hours and a fixed bedtime. Bonus: tie your night routine to it so you never miss an application.'],a:[{label:'Do my check-in',go:'checkin'}]};
+case'oil':return{p:['Oiling and massage can make your scalp feel good and condition hair, but there\u2019s no strong evidence they regrow hair on their own.','If you also use a topical treatment, follow its instructions on timing so the oil doesn\u2019t get in the way.'],a:[]};
+case'hi':return{p:[`Yo. Week ${x.w}, chad. ${x.ph.k==='doubt'?'Doubt zone. Stay sharp.':'Stay locked in.'}`,'Ask me anything about your plan, or tap a question below.'],a:[]};
+case'thanks':return{p:['Respect, chad. Now go apply it. Consistency doesn\u2019t do itself.'],a:[]};
+case'who':return{p:['Sigma Man. Your coach inside Stay the Course.','I read your week, check-ins and photos and answer your doubts with that. For anything medical, I send you to a real Man Matters doctor. Sigma rule.'],a:[]};
+case'results':return{p:[`Week ${x.w}. When to expect something:`,...ps.map(q=>`${P[q].name.split(' (')[0]}: first signs ${P[q].first}, judge at ${P[q].judgeTxt}.`),S.profile.concern==='early'?'You\u2019re preventing, so photos staying the same is success.':x.w<=12?'No change yet is expected, not failure.':'Compare photos, not the mirror.',tr?`Your data so far: hair fall ${tr.fall}.`:''],a:[{label:'Open progress photos',go:'progress'}]};
+case'shed':return x.m&&x.w<=12?{p:['More hair in the shower in the first couple of months can be part of how minoxidil works: older, weaker hairs fall out to make room for new growth. It often settles between weeks 8 and 12.',`You’re in week ${x.w}, inside that window. Stopping now would mean going through the shedding and missing what comes after it.`,'See a doctor sooner if hair comes out in patches, your scalp is sore or inflamed, or heavy shedding continues past week 12.'],a:[doc]}:{p:['An increase in hair fall is worth taking seriously, but one bad week isn’t a verdict. Stress, illness, diet changes and the season all affect shedding.','Log it in your weekly check-in so you can see whether it’s a trend. If it continues for 3–4 weeks or comes out in patches, ask a Man Matters doctor to review your plan rather than switching products yourself.'],a:[doc]};
+case'waste':return{p:['Advice from friends and online is usually based on someone else’s hair, cause and timeline, not yours.',`Whether your plan works depends on the cause of your hair loss and on time. You’re in week ${x.w}. A fair verdict on your plan comes around week ${x.H}.`,cl===null?'Log weekly check-ins so your verdict rests on your own data, not someone else’s story.':`So far you’ve followed your plan about ${cl}% of the time. ${cl>=80?'That’s what a fair trial looks like.':'Getting that above 80% matters more than any outside opinion.'}`,'For a real second opinion, a Man Matters doctor can look at your specific case.'],a:[doc]};
+case'switch':{let p;
+ if(x.w<12)p=[`Too early to judge. You\u2019re in week ${x.w}; your plan needs until about week ${Math.min(x.H,24)}.`,'Switching now restarts the clock at week 1.',cl!==null&&cl<80?`Raise consistency (${cl}% now) before changing anything.`:'Keep going and take a photo every 4 weeks.'];
+ else if(cl!==null&&cl<70)p=[`You’re in week ${x.w}, but you’ve used your plan about ${cl}% of the time recently. That makes it hard to know whether the products or the gaps are the problem.`,'Try 4 weeks at 80% or more first. If you still want to change, book a Man Matters doctor review.'];
+ else if(x.w<=x.H)p=[`You’re past the doubt zone and close to a fair verdict at week ${x.H}.`,'Before deciding, compare your first photo with a new one taken in the same light and angle. If the comparison still shows nothing at week '+x.H+', that’s the right moment for a doctor review.'];
+ else p=[`You’ve given your plan a fair trial: ${x.w} weeks${cl!==null?` at ${cl}% consistency`:''}.`,'If your photos don’t show a difference, book a Man Matters doctor review. They can adjust your plan properly. Avoid swapping products on your own.'];
+ return{p,a:x.w>=12?[doc,{label:'Compare my photos',go:'progress'}]:[{label:'See my journey',go:'journey'}]}}
+case'transplant':return{p:['A transplant is a real option for some people, but it’s a decision to make with a dermatologist, not one to make because the first months feel slow.','A transplant moves existing hair. It doesn’t stop the rest from thinning, which is why doctors often keep patients on medical treatment alongside it.',`You’re in week ${x.w}. Give your current plan its fair trial until week ${x.H}, then discuss every option, surgery included, with a doctor using your photos.`],a:[doc]};
+case'toomany':return{p:['Each product in a plan usually does a different job. Here’s what yours do:',...ps.map(q=>`${P[q].name}: ${P[q].role}.`),'If it still feels like too many, ask a Man Matters doctor which matter most for your case, rather than cutting products based on advice meant for someone else.'],a:[doc]};
+case'missed':return{p:['A few missed days don’t reset your progress. Pick up again today, and don’t double up to make up for it.','What helps most is tying it to something you already do every day: right after brushing at night, or next to where you charge your phone.',cl!==null&&cl<80?`Your consistency is about ${cl}%. Getting it above 80% is the biggest thing you control.`:''],a:[{label:'Do my check-in',go:'checkin'}]};
+case'stop':return{p:['Honest answer: treatments like minoxidil and finasteride keep working only while you use them. If you stop, hair gradually returns to roughly where it would have been without treatment. Stopping doesn’t make you balder than that.','So it’s a long-term choice, and it’s fair to think it through. Make that decision with a doctor and your own photos, not in the middle of a hard week.'],a:[doc]};
+case'side':return{p:['Don’t wait on this, and don’t change doses or stop prescribed medicine on your own.','Mild itching or flaking can happen with some topical treatments, but your doctor should decide what to change. Tell a Man Matters doctor what you’re noticing.','If you have chest pain, a racing heartbeat, fainting, sudden swelling or trouble breathing, get medical help immediately.'],a:[doc]};
+default:return{p:['Talk to me, chad. Pick a question or type it out. I don\u2019t bite. Much.'],a:[]}}}
+
+async function askAI(text){const x=ctx();const hist=S.chat.slice(-6).map(m=>(m.r==='u'?'User: ':'Coach: ')+m.p.filter(Boolean).join(' ')).join('\n');
+const prompt=`You are Sigma Man, the tough-love coach inside "Stay the Course", a concept app for Man Matters customers going through hair-loss treatment. Always call the user "chad". Talk like a sigma: short, punchy, confident lines with grindset slang (locked in, the grind, sigma rule). You are funny and blunt: you roast excuses and quitting, but NEVER mock anyone's hair, looks or hair loss, and you drop the jokes for anything about health or side effects. Your job is to help them not quit too early because of doubt, while never replacing a doctor.
+User context: week ${x.w} of treatment. Current phase: ${x.P.name} (${x.P.short}). Fair verdict on the plan around week ${x.H}. Concern: ${CONC[S.profile.concern]}.${S.profile.concern==='early'?' They are treating early to prevent further loss, so success means no change: photos staying the same is a good result.':''} Products: ${S.profile.products.map(k=>P[k].name).join(', ')}. Consistency over recent weeks: ${x.c===null?'not logged yet':x.c+'%'}. Age: ${S.profile.age||'unknown'}. Weeks until fair verdict: ${Math.max(0,x.H-x.w)}. Progress photos logged: ${S.photos.length}.
+Check-in history (oldest first): ${S.checkins.slice(-6).map(c=>`week ${c.week}: used plan ${c.adh}, hair fall ${c.fall}, mood ${c.mood}${c.note?`, note "${c.note.slice(0,80)}"`:''}`).join('; ')||'none'}.
+General timelines: ${S.profile.products.map(k=>`${P[k].name}: first signs ${P[k].first}, judge at ${P[k].judgeTxt}`).join('; ')}.
+Rules: plain text, 2 to 4 short paragraphs, under 120 words, no markdown or lists. Use their week number and consistency. Use only widely accepted general timelines. Never diagnose, and never tell them to start, stop or change a medicine or dose: for that, or for any side effect, point them to a Man Matters doctor. For chest pain, racing heart, fainting, swelling or trouble breathing, tell them to get medical help immediately. If you are not sure, say so.
+Recent conversation:
+${hist}
+User: ${text}`;
+const msg={r:'c',p:['…'],a:[]};S.chat.push(msg);paint();const el=$('msgs').lastElementChild;
+try{const res=await ai(prompt,{cache:false,modelTier:'quick',onText:({text:t})=>{el.firstElementChild.textContent=t;scrollChat()}});msg.p=res.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+ if(/doctor/i.test(res.text))msg.a=[{label:'Talk to a Man Matters doctor',href:DOC}];}
+catch(e){if(e&&e.code==='not_granted')ai=null;const r=reply(intent(text));msg.p=r.p;msg.a=r.a}
+save();paint()}
+function scrollChat(){scr.scrollTop=scr.scrollHeight}
+async function handleAsk(k,text){if(busy)return;busy=true;S.chat.push({r:'u',p:[text]});
+ const it=k||intent(text);
+ if(ai&&it!=='side'){paint();await askAI(text)}
+ else{S.chat.push({r:'c',...reply(it)});save();SFX.blip('sigma');paint()}
+ busy=false}
+
+/* ---------- demo ---------- */
+function hairArt(seed,label){const c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d');let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;
+g.fillStyle='#dde6f6';g.fillRect(0,0,360,360);g.fillStyle='#ddb08e';g.beginPath();g.ellipse(180,190,140,150,0,0,Math.PI*2);g.fill();
+g.strokeStyle='#2a1c14';g.lineWidth=1.1;g.lineCap='round';
+for(let i=0;i<4200;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*140,px=180+Math.cos(a)*d,py=190+Math.sin(a)*d*1.07,cr=Math.hypot(px-186,py-172),keep=cr>78?.93:.36*(.3+.7*cr/78);
+ if(r()<keep){const L=5+r()*7,an=a+(r()-.5)*.9;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(an)*L,py+Math.sin(an)*L);g.stroke()}}
+g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,324,360,36);g.fillStyle='#fff';g.font='600 15px Inter,sans-serif';g.fillText('Illustration · '+label,14,347);return c.toDataURL('image/jpeg',.8)}
+function startDemo(skip){const st=new Date(today0());st.setDate(st.getDate()-45);
+const ck=[['all','same','good'],['most','same','good'],['all','more','unsure'],['most','more','unsure'],['most','same','unsure'],['some','same','quit']];
+S={demo:true,joined:ymd(st),profile:{age:24,concern:'crown',products:['minox','serum','vit','shampoo'],start:ymd(st),name:'Revant'},
+checkins:ck.map(([adh,fall,mood],i)=>({week:i+1,adh,fall,mood,note:'',date:ymd(new Date(st.getTime()+i*7*864e5))})),
+photos:[{id:'d1',view:'crown',week:1,date:ymd(st),src:hairArt(7,'week 1')},{id:'d2',view:'crown',week:5,date:ymd(new Date(st.getTime()+28*864e5)),src:hairArt(91,'week 5')}],chat:[]};
+const own=load();ui={view:'welcome',resp:null,pv:'crown',err:'',tour:0,tourSkip:!!skip,own:!!(own&&own.profile&&!own.out)};$('exitDemo').textContent=ui.own?'Back to mine':'Set up mine';go('journey')}
+
+/* ---------- paint + events ---------- */
+const TOUR=[{v:'journey',sel:'.hero-band',t:'This is Revant, chad. Week 7, doubt zone, and he wanted to quit. Up here, Sigma tells him what’s normal, and one big button says what to do next.',b:'Next'},
+{v:'checkin',sel:'#ckf fieldset:nth-of-type(3),#ckf button[type=submit]',t:'The 3-tap weekly check-in. Pick “Ready to quit” and save it. See who shows up.',b:'Next'},
+{v:'progress',sel:'#cmp',t:'The mirror can’t show slow change. Photos can. Drag the slider under it to compare week 1 and week 5.',b:'Next'},
+{v:'coach',sel:'.chips',t:'Bring every doubt here. Tap a question. Now meet the guy who answers them.',b:'Meet your coach'}];
+function paintTour(){const el=$('tour'),i=ui.tour;if(i==null||!(S&&S.demo)||!['journey','checkin','progress','coach'].includes(ui.view)){el.hidden=true;el.innerHTML='';return}
+ const s=TOUR[i],bl=i===3&&ui.own?'Back to mine':s.b,big=innerWidth>=960?170:104;el.hidden=false;if(ui.tourSnd!==i){ui.tourSnd=i;SFX.pop()}
+ if(!$('guide'))el.innerHTML='<div class="dim" id="dim"></div><div class="spot" id="spot"></div><div class="guide" id="guide"></div>';
+ $('guide').innerHTML=`${ISHU(big,'bob')}<div class="gbub"><p class="who">Ishu · tour ${i+1} of 4</p><p>${s.t}</p><div class="gacts">${ui.tourSkip?'<button type="button" class="x" id="tourX">Skip tour</button>':'<span></span>'}<button type="button" id="tourNext">${bl}</button></div></div>`;
+ $('tourNext').onclick=()=>{if(i>=3){markSeen();if(!ui.own){S=load();ui.tour=null;if(!isIn()&&!(S&&S.out&&S.profile)){ui.im='hand';ui.il=0;go('intro');return}}exitDemo()}else{ui.tour=i+1;ui.resp=null;go(TOUR[i+1].v)}};
+ const x=$('tourX');if(x)x.onclick=()=>{markSeen();ui.tour=null;paint()};
+ requestAnimationFrame(()=>{const t=scr.querySelector(s.sel.split(',')[0]);if(t&&ui.view!=='coach'){const sr=scr.getBoundingClientRect(),tr=t.getBoundingClientRect();scr.scrollTop+=tr.top-sr.top-14}placeTour();setTimeout(placeTour,320)})}
+function placeTour(){const el=$('tour'),sp=$('spot'),g=$('guide');if(!el||el.hidden||!sp||!g||ui.tour==null)return;
+ const app=$('app'),ar=app.getBoundingClientRect(),els=[...scr.querySelectorAll(TOUR[ui.tour].sel)],desk=innerWidth>=960,pd=8;
+ let r=null;els.forEach(e=>{const q=e.getBoundingClientRect();r=r?{left:Math.min(r.left,q.left),top:Math.min(r.top,q.top),right:Math.max(r.right,q.right),bottom:Math.max(r.bottom,q.bottom)}:{left:q.left,top:q.top,right:q.right,bottom:q.bottom}});if(r){r.width=r.right-r.left;r.height=r.bottom-r.top}
+ const hx=r?r.left-ar.left-pd:ar.width/2,hy=r?r.top-ar.top-pd:ar.height/2,hw=r?r.width+2*pd:0,hh=r?r.height+2*pd:0,W=ar.width,Hh=ar.height,rr=Math.min(18,hw/2,hh/2);
+ sp.style.cssText=`left:${hx}px;top:${hy}px;width:${hw}px;height:${hh}px`;sp.hidden=!r;
+ const dm=$('dim');if(dm)dm.style.clipPath=r?`path(evenodd,'M0 0H${W}V${Hh}H0Z M${hx+rr} ${hy}H${hx+hw-rr}A${rr} ${rr} 0 0 1 ${hx+hw} ${hy+rr}V${hy+hh-rr}A${rr} ${rr} 0 0 1 ${hx+hw-rr} ${hy+hh}H${hx+rr}A${rr} ${rr} 0 0 1 ${hx} ${hy+hh-rr}V${hy+rr}A${rr} ${rr} 0 0 1 ${hx+rr} ${hy}Z')`:'none';
+ const navW=desk&&!app.classList.contains('nonav')?$('tabs').offsetWidth:0,gw=Math.min(desk?560:ar.width-16,ar.width-navW-24);g.style.width=gw+'px';
+ const right=ui.tour%2===1;g.classList.toggle('r',right);
+ const left=right?ar.width-gw-(desk?32:8):navW+(desk?32:8);
+ const gh=g.offsetHeight,tabsH=!desk&&!$('tabs').hidden?$('tabs').offsetHeight:0,topH=!desk&&!$('topbar').hidden?$('topbar').offsetHeight:0;
+ const cy=r?r.top+r.height/2-ar.top:ar.height/2,below=cy<ar.height*.5;
+ const top=below?ar.height-tabsH-gh-(desk?28:6):topH+(desk?28:8);
+ g.style.left=left+'px';g.style.top=Math.max(4,top)+'px'}
+scr.addEventListener('scroll',()=>{if(ui.tour!=null)placeTour()},{passive:true});
+addEventListener('resize',()=>{if(ui.tour!=null)placeTour()});
+function paint(){const v=ui.view,on=isIn()&&!['welcome','onboard','intro'].includes(v);
+if(ui.tour!=null){const ti=TOUR.findIndex(t=>t.v===v);if(ti>=0)ui.tour=ti}
+$('tabs').hidden=!on;$('topbar').hidden=!on;$('navSt').textContent=ai?'Live on Claude':'Ready when you are, chad';$('app').classList.toggle('nonav',!on);if(on){$('wkc').textContent=`LVL ${LVL[phaseNow().k]} · Wk ${weekNow()}`}$('demoBar').hidden=!(S&&S.demo)||ui.tour!=null;$('exitDemo').hidden=!!(S&&S.demo&&ui.tour!=null&&!ui.tourSkip);paintTour();
+document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.tab===v&&b.setAttribute('aria-current','page')));
+scr.innerHTML=v==='intro'?vIntro():v==='welcome'?vWelcome():v==='onboard'?vOnboard():v==='journey'?vJourney():v==='checkin'?vCheckin():v==='progress'?vProgress():v==='profile'?vProfile():vCoach();
+if(v==='coach')scrollChat();if(v==='intro')typeLine();ui.err=''}
+const VIEWS=['intro','welcome','onboard','journey','checkin','progress','coach','profile'];let skipHash=false;
+function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='intro'&&isIn())v='journey';return v}
+function go(v,fromHash){v=route(v);
+ if(v!=='checkin')ui.resp=null;if(v!==ui.view)ui.prev=ui.view;ui.view=v;paint();if(v!=='coach')scr.scrollTop=0;
+ if(!fromHash){try{if(location.hash!=='#'+v){skipHash=true;location.hash=v}}catch(e){}}}
+addEventListener('hashchange',()=>{if(skipHash){skipHash=false;return}const h=location.hash.slice(1);go(VIEWS.includes(h)?h:'welcome',true)});
+function openModal(t,p,y,fn){$('mT').textContent=t;$('mP').textContent=p;$('mYes').textContent=y;modalFn=fn;$('modal').hidden=false}let modalFn=null;
+function wipe(){S=null;try{localStorage.removeItem(KEY)}catch(e){}ui.tour=null;go('welcome')}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+function exitDemo(){S=load();ui.tour=null;ui.prev=null;go(isIn()?'journey':S&&S.out&&S.profile?'welcome':'onboard')}
+$('exitDemo').addEventListener('click',exitDemo);
+$('mNo').addEventListener('click',()=>$('modal').hidden=true);
+$('mYes').addEventListener('click',()=>{$('modal').hidden=true;if(modalFn)modalFn()});
+scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='start')go('onboard');
+ else if(a==='demo')startDemo(true);
+ else if(a==='tour0'){ui.im='intro';startDemo(seen())}
+ else if(a==='restart')openModal('Restart from week 1?','Your start date becomes today, and your check-ins, photos and coach chat are cleared.','Restart',()=>{S.profile.start=ymd(today0());S.checkins=[];S.photos=[];S.chat=[];save();go('journey')});
+ else if(a==='handdone'){ui.im='intro';go('onboard')}
+ else if(a==='skipset')go('onboard');
+ else if(a==='mute'){setMute(!muted);if(!muted)SFX.ok();if(ui.view==='intro'){b.innerHTML=SPK(!muted);b.setAttribute('aria-label',muted?'Turn sound on':'Mute sound')}else paint()}
+ else if(a==='inext'){const el=$('line');if(typer){clearInterval(typer);typer=null;if(el)el.textContent=el.dataset.full}else{ui.il=(ui.il||0)+1;paint()}}
+ else if(a==='go')go(b.dataset.v);
+ else if(a==='back'){if(!isIn()&&!(S&&S.out)){ui.im='intro';ui.il=INTRO.length;go('intro')}else go(ui.prev&&ui.prev!=='onboard'?ui.prev:(isIn()?'journey':'welcome'))}
+ else if(a==='logout'){if(S.demo)exitDemo();else{S.out=true;save();ui.tour=null;go('welcome')}}
+ else if(a==='login'){S.out=false;save();go('journey')}
+ else if(a==='fresh')openModal('Start fresh?','This deletes the saved journey, check-ins and photos on this device.','Delete and start',()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}go('onboard')});
+ else if(a==='pv'){ui.pv=b.dataset.v;paint()}
+ else if(a==='jt'){ui.jt=b.dataset.v;paint()}
+ else if(a==='photo')$('file').click();
+ else if(a==='delph'){S.photos=S.photos.filter(p=>p.id!==b.dataset.id);save();paint()}
+ else if(a==='ask'){const k=b.dataset.q,t=(CHIPS.find(c=>c[0]===k)||[,''])[1];ui.resp=null;go('coach');handleAsk(k,t)}});
+function formErr(f,m){let el=f.querySelector('.err');if(!el){el=document.createElement('p');el.className='err';el.setAttribute('role','alert');f.querySelector('button[type=submit]').before(el)}el.textContent=m;el.scrollIntoView({block:'center',behavior:'smooth'})}
+scr.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);
+ if(f.id==='obf'){const ed=!!(S&&S.profile),pr=d.getAll('products'),c=d.get('concern'),st=ed?S.profile.start:d.get('start'),age=parseInt(d.get('age'),10);
+  if(!c||!pr.length||!st){return formErr(f,!c?'Pick what you’re treating.':!pr.length?'Pick at least one product.':'Add your start date.')}
+  if(!age){return formErr(f,'Add your age.')}
+  if(age<18){return formErr(f,'Stay the Course is for adults 18+. Talk to a doctor and your parents before starting hair treatment.')}
+  if(age>80){return formErr(f,'Double-check your age.')}
+  if(!ed){const d0=parseD(st),mn=new Date(today0());mn.setDate(mn.getDate()-730);const a18=new Date(today0());a18.setFullYear(a18.getFullYear()-(age-18));
+   if(isNaN(d0)){return formErr(f,'Add a valid start date.')}
+   if(d0>today0()){return formErr(f,'The start date can’t be in the future.')}
+   if(d0<mn){return formErr(f,'Pick a start date within the last 2 years. Started earlier? Use the date you last restarted your plan.')}
+   if(d0<a18){return formErr(f,'That’s before you turned 18. Check the date.')}}
+  const prev=S||{checkins:[],photos:[],chat:[]};S={...prev,joined:prev.joined||ymd(today0()),profile:{concern:c,products:pr,start:st,age,name:(d.get('name')||'').trim()}};S.chat=[];save();go('journey')}
+ else if(f.id==='ckf'){const c={week:weekNow(),adh:d.get('adh'),fall:d.get('fall'),mood:d.get('mood'),note:(d.get('note')||'').trim(),date:ymd(today0())};
+  if(!c.adh||!c.fall||!c.mood){return formErr(f,'Answer all three questions.')}
+  S.checkins=S.checkins.filter(x=>x.week!==c.week).concat(c).sort((a,b)=>a.week-b.week);save();ui.resp=respond(c);if(c.mood==='quit')SFX.sigma();else SFX.ok();paint();scr.scrollTop=0}
+ else if(f.id==='askf'){const t=(d.get('q')||'').trim();if(t)handleAsk(null,t)}});
+scr.addEventListener('input',e=>{if(e.target.id==='cmpR'){const v=e.target.value;$('cmpTop').style.clipPath=`inset(0 0 0 ${v}%)`;$('cmpLine').style.left=v+'%'}});
+$('file').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
+ try{const src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(fl)});
+  S.photos.push({id:'p'+Date.now(),view:ui.pv,week:weekNow(),date:ymd(today0()),src});save();paint()}
+ catch(err){toast('That image couldn’t be read. Try a JPG or PNG.')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)$('modal').hidden=true});
+$('tbSig').innerHTML=SIGMA(36);$('navSig').innerHTML=SIGMA(52);
+{const h=location.hash.slice(1);ui.view=route(VIEWS.includes(h)?h:'journey');ui.im='intro';ui.il=seen()?INTRO.length:0}
+paint();
+(async()=>{try{if(window.claude&&window.claude.use){const s=await window.claude.use('sample');if(s){ai=s;if(ui.view==='coach')paint()}}}catch(e){}})();
+}
+</script>
+</body>
+</html>
