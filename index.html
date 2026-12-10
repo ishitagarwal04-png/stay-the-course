@@ -135,7 +135,8 @@ details.card summary{margin-top:0;font-size:16px;color:var(--ink)}
 .say .who{font:700 13px Sora,sans-serif;color:var(--forest);margin:0 0 4px}.say .who.ishu{color:#c26f00}
 .enter{animation:enter .35s ease-out,bob 2.6s ease-in-out .35s infinite}@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.92)}}
 .say .line{font-size:18px;line-height:1.45;margin:0;min-height:78px}
-.tap{font-size:13px;color:var(--mute);margin:6px 0 0;text-align:right}
+.tap{font-size:13px;color:var(--mute);margin:6px 0 0;text-align:right}.tap-d{display:none}
+@media(hover:hover) and (pointer:fine){.tap-m{display:none}.tap-d{display:inline}}
 .say-acts{display:grid;gap:8px;margin-top:14px}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--grow);width:18px}
 .intro-fine{color:rgba(255,255,255,.72)!important;text-align:center;padding:0 16px 14px}
@@ -381,7 +382,7 @@ const [w,txt]=last?(hand?['sigma','Alright, chad. Let’s set you up.']:sn?['sig
 const acts=hand?'<button class="btn coral" type="button" data-act="handdone">Set me up</button>':`<button class="btn coral" type="button" data-act="tour0">${sn?'Take the tour':'Start the tour'}</button>${sn?'<button class="btn ghost" type="button" data-act="skipset">Skip, set me up</button>':''}`;
 return`<section class="intro" ${last?'':'data-act="inext"'}><button class="snd" type="button" data-act="mute" aria-label="${muted?'Turn sound on':'Mute sound'}">${SPK(!muted)}</button><div class="stage">${who.f(172,'bob enter')}</div>
 <div class="say"><p class="who ${w}">${who.n}</p><p class="line" id="line" data-who="${w}" data-full="${esc(txt)}"></p>
-${last?`<div class="say-acts">${acts}</div>`:'<p class="tap">Tap to continue ▸</p>'}
+${last?`<div class="say-acts">${acts}</div>`:'<p class="tap"><span class="tap-m">Tap to continue</span><span class="tap-d">Click or press Enter</span> ▸</p>'}
 <div class="dots" aria-hidden="true">${Array.from({length:n+1},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
 <p class="fine intro-fine">Concept for Man Matters customers · not an official Man Matters app</p></section>`}
 function vWelcome(){const nm=S&&S.profile&&S.profile.name;
@@ -711,7 +712,19 @@ $('file').addEventListener('change',async e=>{const fl=e.target.files[0];e.targe
  try{const src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(fl)});
   S.photos.push({id:'p'+Date.now(),view:ui.pv,week:weekNow(),date:ymd(today0()),src});save();paint()}
  catch(err){toast('That image couldn’t be read. Try a JPG or PNG.')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden){$('modal').hidden=true;if(modalNoFn){const f=modalNoFn;modalNoFn=null;f()}}});
+document.addEventListener('keydown',e=>{
+ const tg=e.target,typing=tg&&tg.closest&&tg.closest('input,textarea,select,[contenteditable]'),onBtn=tg&&tg.closest&&tg.closest('button,a,label');
+ const adv=e.key==='Enter'||e.key===' '||e.key==='ArrowRight';
+ if($('modal').hidden&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+  if(ui.view==='intro'&&(adv||e.key==='ArrowLeft')&&!(onBtn&&(e.key==='Enter'||e.key===' '))){
+   e.preventDefault();
+   if(e.key==='ArrowLeft'){if((ui.il||0)>0&&!typer){ui.il--;paint()}return}
+   const sec=scr.querySelector('.intro');
+   if(sec&&sec.dataset.act==='inext')sec.click();else{const pb=scr.querySelector('.say-acts .btn');if(pb)pb.click()}
+   return}
+  if(ui.tour!=null&&$('tourNext')&&(e.key==='Enter'||e.key==='ArrowRight')&&!onBtn){e.preventDefault();$('tourNext').click();return}
+ }
+ if(e.key==='Escape'&&!$('modal').hidden){$('modal').hidden=true;if(modalNoFn){const f=modalNoFn;modalNoFn=null;f()}}});
 {const h=location.hash.slice(1);ui.view=route(VIEWS.includes(h)?h:'journey');ui.im='intro';ui.il=seen()?INTRO.length:0}
 paint();
 let guarded=false;function guard(){if(guarded)return;guarded=true;try{skipHash+=2;location.replace('#leave');location.hash=ui.view}catch(e){}}
