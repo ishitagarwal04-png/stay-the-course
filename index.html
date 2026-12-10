@@ -650,18 +650,22 @@ $('tabs').hidden=!on;$('topbar').hidden=!on;$('navSt').textContent=ai?'Live on C
 document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.tab===v&&b.setAttribute('aria-current','page')));
 scr.innerHTML=v==='intro'?vIntro():v==='welcome'?vWelcome():v==='onboard'?vOnboard():v==='journey'?vJourney():v==='checkin'?vCheckin():v==='progress'?vProgress():v==='profile'?vProfile():vCoach();
 if(v==='coach')scrollChat();if(v==='intro')typeLine();ui.err=''}
-const VIEWS=['intro','welcome','onboard','journey','checkin','progress','coach','profile'];let skipHash=false;
+const VIEWS=['intro','welcome','onboard','journey','checkin','progress','coach','profile'];let skipHash=0;
 function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='intro'&&isIn())v='journey';if(S&&S.demo){if(v==='onboard')v='profile';if(ui.tour!=null&&!TOUR.some(t=>t.v===v))v=TOUR[ui.tour].v}return v}
 function go(v,fromHash){v=route(v);
  if(v!=='checkin')ui.resp=null;if(v!==ui.view)ui.prev=ui.view;ui.view=v;paint();if(v!=='coach')scr.scrollTop=0;
- try{if(location.hash!=='#'+v){skipHash=true;if(fromHash)location.replace('#'+v);else location.hash=v}}catch(e){}}
-addEventListener('hashchange',()=>{if(skipHash){skipHash=false;return}const h=location.hash.slice(1);go(VIEWS.includes(h)?h:'welcome',true)});
-function openModal(t,p,y,fn){$('mT').textContent=t;$('mP').textContent=p;$('mYes').textContent=y;modalFn=fn;$('modal').hidden=false}let modalFn=null;
+ try{if(location.hash!=='#'+v){skipHash++;if(fromHash)location.replace('#'+v);else location.hash=v}}catch(e){}}
+addEventListener('hashchange',()=>{if(skipHash>0){skipHash--;return}const h=location.hash.slice(1);
+ if(h==='leave'){openModal('Leave Stay the Course?','Your progress stays saved on this device. Press back again to leave.','Leave',()=>{history.back();setTimeout(()=>{if(location.hash==='#leave'){skipHash++;location.hash=ui.view}},400)},'Stay',()=>{skipHash++;location.hash=ui.view});return}
+ if(!$('modal').hidden&&$('mT').textContent==='Leave Stay the Course?'){$('modal').hidden=true;modalNoFn=null}
+ go(VIEWS.includes(h)?h:'welcome',true)});
+let modalNoFn=null;
+function openModal(t,p,y,fn,no,noFn){$('mT').textContent=t;$('mP').textContent=p;$('mYes').textContent=y;$('mNo').textContent=no||'Cancel';modalFn=fn;modalNoFn=noFn||null;$('modal').hidden=false}let modalFn=null;
 function wipe(){S=null;try{localStorage.removeItem(KEY)}catch(e){}ui.tour=null;go('welcome')}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function exitDemo(){S=load();ui.tour=null;ui.prev=null;go(isIn()?'journey':S&&S.out&&S.profile?'welcome':'onboard')}
 $('exitDemo').addEventListener('click',exitDemo);
-$('mNo').addEventListener('click',()=>$('modal').hidden=true);
+$('mNo').addEventListener('click',()=>{$('modal').hidden=true;if(modalNoFn){const f=modalNoFn;modalNoFn=null;f()}});
 $('mYes').addEventListener('click',()=>{$('modal').hidden=true;if(modalFn)modalFn()});
 scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='start')go('onboard');
@@ -706,10 +710,12 @@ $('file').addEventListener('change',async e=>{const fl=e.target.files[0];e.targe
  try{const src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(fl)});
   S.photos.push({id:'p'+Date.now(),view:ui.pv,week:weekNow(),date:ymd(today0()),src});save();paint()}
  catch(err){toast('That image couldn’t be read. Try a JPG or PNG.')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)$('modal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden){$('modal').hidden=true;if(modalNoFn){const f=modalNoFn;modalNoFn=null;f()}}});
 $('tbSig').innerHTML=SIGMA(36);$('navSig').innerHTML=SIGMA(52);
 {const h=location.hash.slice(1);ui.view=route(VIEWS.includes(h)?h:'journey');ui.im='intro';ui.il=seen()?INTRO.length:0}
 paint();
+let guarded=false;function guard(){if(guarded)return;guarded=true;try{skipHash+=2;location.replace('#leave');location.hash=ui.view}catch(e){}}
+document.addEventListener('pointerup',guard,true);document.addEventListener('keydown',guard,true);
 (async()=>{try{if(window.claude&&window.claude.use){const s=await window.claude.use('sample');if(s){ai=s;if(ui.view==='coach')paint()}}}catch(e){}})();
 }
 </script>
