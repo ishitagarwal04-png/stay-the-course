@@ -160,7 +160,7 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
 .opt{position:relative}
 .opt input{position:absolute;opacity:0;width:1px;height:1px}
 .opt span{display:flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:14px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px}
-.opt input:checked+span{background:var(--mint);box-shadow:inset 0 0 0 2px var(--forest);font-weight:600}
+.opt input:checked+span{background:var(--forest);color:#fff;box-shadow:0 8px 18px -10px rgba(20,80,210,.7);font-weight:600}
 .opt input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
 .txt{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--app);padding:10px 14px;font-size:16px}
 textarea.txt{min-height:80px;resize:vertical}
@@ -272,6 +272,7 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .wz-foot{position:sticky;bottom:0;padding:14px 0 4px;background:var(--app)}
 .err:empty{display:none}.wz .err{margin-top:12px}
 .tour{position:absolute;inset:0;z-index:30;pointer-events:none}
+.guide.nudge2 .gbub{animation:shake .45s}
 .dim{position:absolute;inset:0;background:rgba(4,12,36,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .spot{position:absolute;border-radius:18px;outline:3px solid #ffa21f;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,162,31,.18),0 20px 50px -10px rgba(0,0,0,.5);transition:all .45s cubic-bezier(.3,.7,.2,1);animation:spot 1.6s ease-in-out infinite}
 @keyframes spot{50%{outline-color:rgba(255,162,31,.3)}}
@@ -392,12 +393,12 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .opt span{position:relative;overflow:hidden;transition:background-color .2s,box-shadow .2s,transform .14s cubic-bezier(.3,1.5,.5,1),color .2s}
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(1);opacity:0}}
-.opts .opt input:checked+span::before{content:"";flex:none;width:15px;height:15px;margin-right:7px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231450d2' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
+.opts .opt input:checked+span::before{content:"";flex:none;width:15px;height:15px;margin-right:7px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
 .choice .opt span{padding-right:54px}
 .choice .opt span::after{content:"";position:absolute;right:16px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;border:2px solid var(--line);background:var(--app) center/14px no-repeat;transition:all .28s cubic-bezier(.3,1.7,.5,1)}
 .choice .opt input[type=checkbox]+span::after{border-radius:8px}
 .choice .opt input:checked+span::after{border-color:var(--forest);background-color:var(--forest);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");transform:scale(1.12)}
-.choice .opt input:checked+span{box-shadow:inset 0 0 0 2px var(--forest),0 8px 20px -12px rgba(20,80,210,.5)}
+.choice .opt input:checked+span{box-shadow:0 8px 20px -12px rgba(20,80,210,.7)}.choice .opt input:checked+span::after{border-color:#fff}
 /* ---------- cursor ---------- */
 .cur-ring,.cur-dot{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%}
 .cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid rgba(20,80,210,.55);transition:width .2s,height .2s,margin .2s,background-color .2s,border-color .2s,opacity .2s}
@@ -448,7 +449,7 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 /* ---------- hover life ---------- */
 .gs,.lb-row,.rung,.rcard,.ckc,.card,.nudge,.ph,.prod,.msg,.cheer,.badge,.tabs>button svg,.seg button,.wz-bar i{transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,background-color .2s,border-color .2s,color .2s}
 @media(hover:hover) and (pointer:fine){
- .opt span:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px var(--forest),0 10px 20px -12px rgba(20,80,210,.55);background:var(--mint)}
+ .opt span:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px var(--sage),0 10px 20px -14px rgba(20,80,210,.4)}
  .choice .opt span:hover{transform:translateX(5px)}
  .choice .opt span:hover::after{border-color:var(--forest);transform:scale(1.08)}
  .opt input:checked+span:hover{transform:translateY(-2px) scale(1.01)}
@@ -858,7 +859,7 @@ function placeTour(){const el=$('tour'),sp=$('spot'),g=$('guide');if(!el||el.hid
 scr.addEventListener('scroll',()=>{if(ui.tour!=null)placeTour()},{passive:true});
 addEventListener('resize',()=>{if(ui.tour!=null)placeTour()});
 function paint(){const prevV=ui._pv,changed=prevV!==ui.view;ui._pv=ui.view;const v=ui.view,on=isIn()&&!['welcome','onboard','intro'].includes(v);
-if(ui.tour!=null&&TOUR[ui.tour].v!==v){const ti=TOUR.findIndex(t=>t.v===v);if(ti>=0)ui.tour=ti}
+
 $('tabs').hidden=!on;$('topbar').hidden=!on;$('app').classList.toggle('nonav',!on);if(on){const rk=rankOf();$('wkc').innerHTML=`${badge(rk.k,18)}<span>${rk.n} · ${fmt(xpOf())} XP</span>`}$('demoBar').hidden=!(S&&S.demo)||ui.tour!=null;$('exitDemo').hidden=!!(S&&S.demo&&ui.tour!=null&&!ui.tourSkip);paintTour();
 document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.tab===v&&b.setAttribute('aria-current','page')));
 scr.innerHTML=v==='intro'?vIntro():v==='welcome'?vWelcome():v==='onboard'?vOnboard():v==='journey'?vJourney():v==='progress'?vProgress():v==='squad'?vSquad():v==='profile'?vProfile():vCoach();
@@ -866,7 +867,7 @@ if(v==='coach'){scrollChat();const hd=scr.querySelector('.coach-hd .char');if(hd
  if(changed){const ord=['journey','progress','squad','coach','profile'],d=ord.indexOf(v)-ord.indexOf(prevV);scr.classList.remove('vin','vl','vr','vf');void scr.offsetWidth;scr.classList.add('vin',ord.includes(v)&&ord.includes(prevV)?(d>0?'vr':'vl'):'vf');clearTimeout(paint.t);paint.t=setTimeout(()=>scr.classList.remove('vin','vl','vr','vf'),1100);countUp()}}
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;scr.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,suf=el.dataset.suf||'';if(!n)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=v+suf;if(k<1)requestAnimationFrame(step)};el.textContent='0'+suf;requestAnimationFrame(step)})}
 const VIEWS=['intro','welcome','onboard','journey','checkin','progress','squad','coach','profile'];let skipHash=0;
-function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='checkin')v='journey';if(v==='intro'&&isIn())v='journey';if(S&&S.demo){if(v==='onboard')v='profile';if(ui.tour!=null&&!TOUR.some(t=>t.v===v))v=TOUR[ui.tour].v}return v}
+function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='checkin')v='journey';if(v==='intro'&&isIn())v='journey';if(S&&S.demo){if(v==='onboard')v='profile';if(ui.tour!=null&&v!==TOUR[ui.tour].v)v=TOUR[ui.tour].v}return v}
 function go(v,fromHash){v=route(v);
  if(v!=='journey'){ui.resp=null;ui.ckEdit=false}if(v!==ui.view)ui.prev=ui.view;ui.view=v;paint();if(v!=='coach')scr.scrollTop=0;
  try{if(location.hash!=='#'+v){skipHash++;if(fromHash)location.replace('#'+v);else location.hash=v}}catch(e){}}
@@ -883,6 +884,7 @@ $('exitDemo').addEventListener('click',exitDemo);
 $('mNo').addEventListener('click',()=>{$('modal').hidden=true;if(modalNoFn){const f=modalNoFn;modalNoFn=null;f()}});
 $('mYes').addEventListener('click',()=>{$('modal').hidden=true;if(modalFn)modalFn()});
 scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(ui.tour!=null&&['ask','go','photo','demo','logout','ckedit','jt'].includes(a)&&!(a==='ask'&&TOUR[ui.tour].v==='coach')){const g=$('guide');if(g){g.classList.remove('nudge2');void g.offsetWidth;g.classList.add('nudge2')}return}
  if(a==='start')go('onboard');
  else if(a==='demo')startDemo(true);
  else if(a==='tour0'){ui.im='intro';startDemo(seen())}
