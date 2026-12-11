@@ -197,6 +197,16 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .msg .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .msg .acts .btn{width:auto;min-height:40px;font-size:14px;padding:8px 14px;border-radius:12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
+.aisw{display:flex;align-items:center;gap:8px;font:700 12px Sora,sans-serif;color:var(--mute);letter-spacing:.04em;cursor:pointer}
+.sw{width:50px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0;transition:background .25s}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.sw[aria-checked=true]{background:var(--forest)}.sw[aria-checked=true] i{transform:translateX(22px)}
+.sw:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.aibar{margin:10px 16px 0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:13.5px;color:var(--mute);line-height:1.45;animation:fadein .3s}
+.aibar.on{background:var(--mint)}.aibar p{margin:0}.aibar b{color:var(--ink)}
+.aibar .kr{display:flex;gap:8px;margin-top:8px}.aibar .kr .txt{flex:1;min-width:0}
+.aibar .err{margin:6px 0 0}.aibar .err:empty{display:none}
+.lnk{border:0;background:none;padding:0;color:var(--forest);font:600 13px Inter,sans-serif;text-decoration:underline;cursor:pointer;margin-top:6px}
 .chips button{flex:none;border:0;background:var(--mint);color:var(--ink);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:500;min-height:40px;white-space:nowrap}
 .ask{display:flex;gap:8px;padding:8px 16px 14px;border-top:1px solid var(--line);background:var(--app);position:sticky;bottom:0}
 .ask .txt{flex:1}
@@ -519,6 +529,14 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .cap-tip b{color:#fff}
 .cap .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
 .cap .linkb{border:0;background:none;color:#9fc0ff;font:600 13.5px Inter,sans-serif;text-decoration:underline;cursor:pointer;align-self:center;padding:4px}
+.qc .bad{background:rgba(255,77,77,.18);color:#ffb3b3}.qc .bad i{background:#ff5252}
+.cap-tip.bad{background:rgba(255,77,77,.14);color:#ffd0d0}
+.cap .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.vf .vwarn{position:absolute;left:12px;right:12px;top:12px;background:rgba(200,30,30,.88);color:#fff;font:600 13.5px Inter,sans-serif;padding:8px 12px;border-radius:12px;text-align:center;pointer-events:none}
+.vf .vwarn[hidden]{display:none}
+.wkdone{display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:var(--mint);border-radius:16px;padding:12px 14px}
+.wkdone>span{width:36px;height:36px;border-radius:99px;background:var(--app);display:grid;place-items:center;flex:none}.wkdone>span svg{width:20px;height:20px}
+.wkdone b{display:block;font:700 14.5px Sora,sans-serif;color:var(--ink)}.wkdone p{margin:3px 0 0;font-size:13.5px;color:var(--mute)}
 .cmp-warn{margin:8px 0 0;font-size:13px;color:light-dark(#8a5300,#ffd59a);background:light-dark(#fff4e0,rgba(255,162,31,.12));padding:8px 10px;border-radius:10px}
 </style>
 <div class="cap" id="cap" hidden role="dialog" aria-modal="true" aria-label="Take a progress photo"></div>
@@ -703,8 +721,6 @@ return`<div class="pad"><div class="two"><div><div class="pcard"><div class="pba
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>'}
 <a class="btn ghost" href="${DOC}" target="_blank" rel="noopener" style="margin-top:10px">Talk to a Man Matters doctor</a>
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="margin-top:10px">Take the app tour</button>'}
-${inClaude?'':`<div class="card brain"><div class="ck-h" style="margin-bottom:8px"><div><p class="lbl">Sigma\u2019s brain</p><h3 style="margin:0">${getKey()?'Claude (your key)':'Built-in'}</h3></div><span class="${getKey()?'okc':'lbl'}">${getKey()?'Live \u2713':'Offline mode'}</span></div>
-${getKey()?`<p class="fine" style="margin:0 0 10px">Sigma answers with Claude Haiku 5.5 using your key. Key ends in \u2026${esc(getKey().slice(-4))}.</p><button class="btn ghost sm" type="button" data-act="keyoff" style="width:100%">Disconnect Claude</button>`:ui.keyOpen?`<form id="keyf" class="f" style="gap:10px"><input class="txt" id="apiKey" name="key" type="password" autocomplete="off" placeholder="sk-ant-\u2026" aria-label="Anthropic API key"><p class="err" id="keyErr" role="alert"></p><button class="btn pri sm" type="submit">Connect</button><p class="fine" style="margin:0">Saved only in this browser and sent only to Anthropic. Use a key with a spending limit. Get one at console.anthropic.com.</p></form>`:`<p class="fine" style="margin:0 0 10px">Got an Anthropic API key? Connect it and Sigma answers with real Claude, using your check-ins as context.</p><button class="btn ghost sm" type="button" data-act="keyform" style="width:100%">Connect Claude</button>`}</div>`}
 <button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound effects: ${muted?'Off':'On'}</button>
 <button class="btn coral" type="button" data-act="logout" style="margin-top:10px">${S.demo?(ui.own?'Back to my journey':'Set up my own journey'):'Log out'}</button>
 <p class="fine" style="margin-top:12px">${S.demo?'This is sample data for the demo. Exiting returns you to your own journey, if you have one.':'Your progress is saved on this device. Logging back in brings it all back.'} General information, not medical advice.</p></div></div></div>`}
@@ -767,8 +783,7 @@ return`<div class="pad"><div class="sig-strip">${SIGMA(60)}<div class="say-s"><p
 <p class="fine">${S.profile.concern==='early'?'You’re preventing, so the goal is for these to look the same. No new thinning means it’s working. ':''}${l.week-f.week<12?`${l.week-f.week} weeks apart. Little or no difference this early is normal: hair grows about 1 cm a month.`:`${l.week-f.week} weeks apart. Look at density at the ${ui.pv==='crown'?'crown':'hairline'}, not length.`}</p>`
 :`<div class="empty"><p style="margin:0 0 4px;font-weight:600;color:var(--ink)">${list.length?'One more photo to compare':'No '+(ui.pv==='crown'?'crown':'hairline')+' photos yet'}</p><p style="margin:0">Add one now and another every 4 weeks. You’ll get a side-by-side comparison here.</p></div>`}</div>
 
-<button class="btn pri" type="button" data-act="photo" style="margin-top:14px">Add ${ui.pv==='crown'?'crown':'hairline'} photo for week ${w}</button>
-<p class="fine" style="margin-top:8px;text-align:center">${due>w?`Next photo due in week ${due}`:'A photo is due now'} · guided camera lines you up with last time · photos never leave this device</p>
+${(()=>{const vn=ui.pv==='crown'?'crown':'hairline',tw=list.find(p=>p.week===w);return tw?`<div class="wkdone"><span>${ICO.cam}</span><div><b>Week ${w} ${vn} photo is in</b><p>One photo per angle per week. Your next new one opens in week ${w+1}${due>w+1?`, best taken in week ${due}`:''}.</p></div></div><button class="btn ghost" type="button" data-act="photo" style="margin-top:10px">Retake this week’s ${vn} photo</button><p class="fine" style="margin-top:8px;text-align:center">Retaking replaces it · photos never leave this device</p>`:`<button class="btn pri" type="button" data-act="photo" style="margin-top:14px">Add ${vn} photo for week ${w}</button><p class="fine" style="margin-top:8px;text-align:center">${due>w?`Next photo due in week ${due}`:'A photo is due now'} · guided camera lines you up with last time · photos never leave this device</p>`})()}
 ${list.length?`<div class="gal">${list.map(p=>`<figure><img src="${esc(p.src)}" alt="Week ${p.week}"><figcaption>Week ${p.week}</figcaption><button type="button" data-act="delph" data-id="${esc(p.id)}" aria-label="Delete week ${p.week} photo">×</button></figure>`).join('')}</div>`:''}
 <p class="fine" style="margin-top:14px">Tip: Same room, light and angle. Dry hair, styled the same way. For the crown, use a second mirror or ask someone.</p></div><div><h2 class="sec">Timeline</h2>${ring()}<p class="mile">Next: <strong>${mt}</strong>${gap?` in ${gap} week${gap===1?'':'s'}`:''}</p>
 <div class="phl">${phases().map(p=>{const on=p.k===x.ph.k,c=PH[p.k];return`<div class="ph${on?' on':''}" style="--c:${c.col}"><i></i><div><p class="lbl">Stage ${LVL[p.k]} · ${p.k==='judge'?'Week '+(p.a+1)+' onward':'Weeks '+(p.a+1)+'–'+p.b}${on?' · you are here':''}</p><h3>${c.name}</h3><p>${on?c.now(x.m):SH[p.k].now(x.m)}</p></div></div>`}).join('')}</div>
@@ -776,8 +791,14 @@ ${hist.length?`<h2 class="sec" style="margin-top:24px">Check-in history</h2><div
 
 const CHIPS=[['results','When will I see results?'],['shed','My hair fall increased'],['switch','Should I switch products?'],['waste','A friend says it’s a waste'],['transplant','Thinking about a transplant'],['toomany','Too many products?'],['missed','I missed a few days'],['stop','Can I ever stop?'],['side','Itching or side effects']];
 function vCoach(){if(!S.chat.length){const x=ctx();S.chat.push({r:'c',p:[`Week ${x.w}, chad. ${x.P.name}. ${x.ph.k==='doubt'?'This is where people fold. Sigmas don’t.':'Stay locked in.'} What’s on your mind?`]});save()}
-return`<div class="coach"><div class="coach-hd">${SIGMA(40)}<div><b>Sigma Man</b><span>${liveAI()?'Live on Claude':'Your coach'} · week ${weekNow()}</span></div></div><div class="msgs" id="msgs">${S.chat.map(bubble).join('')}</div>
-<p class="fine">${ai?'<span class="ai-dot"></span>Live AI on · ':''}General information, not medical advice.</p>
+const on=liveAI(),want=aiPref()&&!aiAvail()&&ui.keyOpen;
+return`<div class="coach"><div class="coach-hd">${SIGMA(40)}<div style="flex:1;min-width:0"><b>Sigma Man</b><span>${on?'AI coach \u00b7 Claude':'Built-in answers'} · week ${weekNow()}</span></div><label class="aisw"><span>AI</span><button type="button" role="switch" class="sw" aria-checked="${!!(on||want)}" aria-label="AI coach" data-act="aitog"><i></i></button></label></div>
+<div class="aibar ${on?'on':''}">${on?`<p><b>AI on.</b> Sigma answers with Claude AI using your week, check-ins and photos. Proper guidance for any question, in your words.${!inClaude&&getKey()?` <button type="button" class="lnk" data-act="keyoff">Remove key</button>`:''}</p>`
+ :want?`<form id="keyf" class="keyrow"><p><b>Connect Claude AI.</b> Paste an Anthropic API key. It\u2019s saved only in this browser and sent only to Anthropic. Use a key with a spending limit (console.anthropic.com).</p><div class="kr"><input class="txt" id="apiKey" name="key" type="password" autocomplete="off" placeholder="sk-ant-\u2026" aria-label="Anthropic API key"><button class="btn pri sm" type="submit">Connect</button></div><p class="err" id="keyErr" role="alert"></p><button type="button" class="lnk" data-act="aicancel">Not now, use built-in answers</button></form>`
+ :inClaude&&aiPref()?`<p><b>AI unavailable here right now.</b> Sigma is using built-in answers: pre-written replies for common doubts.</p>`
+ :`<p><b>AI off.</b> Sigma uses built-in answers: pre-written replies for common doubts. Switch AI on for real guidance on any question.</p>`}</div>
+<div class="msgs" id="msgs">${S.chat.map(bubble).join('')}</div>
+<p class="fine">General information, not medical advice.</p>
 <div class="chips" role="group" aria-label="Common questions">${CHIPS.map(([k,t])=>`<button type="button" data-act="ask" data-q="${k}">${t}</button>`).join('')}</div>
 <form class="ask" id="askf"><input class="txt" name="q" placeholder="Ask about your treatment…" autocomplete="off" maxlength="400" aria-label="Your question"><button class="btn pri" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>`}
 function bubble(m){if(m.typing)return'<div class="msg c typing" aria-label="Sigma Man is typing"><i></i><i></i><i></i></div>';return`<div class="msg ${m.r}">${m.p.filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${m.a&&m.a.length?`<div class="acts">${m.a.map(a=>a.href?`<a class="btn pri" href="${a.href}" target="_blank" rel="noopener">${esc(a.label)}</a>`:`<button class="btn ghost" type="button" data-act="go" data-v="${a.go}">${esc(a.label)}</button>`).join('')}</div>`:''}</div>`}
@@ -836,7 +857,10 @@ default:return{p:['Talk to me, chad. Pick a question or type it out. I don\u2019
 const inClaude=!!(window.claude&&window.claude.use);
 function getKey(){try{return localStorage.getItem('stc.key')||''}catch(e){return ''}}
 function setKey(k){try{k?localStorage.setItem('stc.key',k):localStorage.removeItem('stc.key')}catch(e){}}
-const liveAI=()=>!!(ai||(!inClaude&&getKey()));
+function aiPref(){try{return localStorage.getItem('stc.ai')!=='off'}catch(e){return true}}
+function setAiPref(on){try{on?localStorage.removeItem('stc.ai'):localStorage.setItem('stc.ai','off')}catch(e){}}
+const aiAvail=()=>!!(ai||(!inClaude&&getKey()));
+const liveAI=()=>aiPref()&&aiAvail();
 async function callClaude(prompt){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':getKey(),'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:500,messages:[{role:'user',content:prompt}]})});
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:r.status,message:m}}
  const j=await r.json();return(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n\n')}
@@ -852,7 +876,7 @@ User: ${text}`;
 const msg=ai?{r:'c',p:['…'],a:[]}:{r:'c',p:[],a:[],typing:true};S.chat.push(msg);paint();const el=$('msgs').lastElementChild;
 try{if(!ai){const t=await callClaude(prompt);delete msg.typing;msg.p=t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);if(/doctor/i.test(t))msg.a=[{label:'Talk to a Man Matters doctor',href:DOC}]}else{const res=await ai(prompt,{cache:false,modelTier:'quick',onText:({text:t})=>{el.firstElementChild.textContent=t;scrollChat()}});msg.p=res.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
  if(/doctor/i.test(res.text))msg.a=[{label:'Talk to a Man Matters doctor',href:DOC}];}}
-catch(e){delete msg.typing;if(e&&e.code==='not_granted')ai=null;const r=reply(intent(text));msg.p=r.p;msg.a=r.a;if(!ai&&e&&(e.code===401||e.code===403))msg.p.unshift('Heads up, chad: your Claude key didn\u2019t work, so this is my built-in answer. Fix it in Profile.');else if(!ai&&e&&e.code)msg.p.unshift('Couldn\u2019t reach Claude right now, chad. Built-in answer below.')}
+catch(e){delete msg.typing;if(e&&e.code==='not_granted')ai=null;const r=reply(intent(text));msg.p=r.p;msg.a=r.a;if(!ai&&e&&(e.code===401||e.code===403))msg.p.unshift('Heads up, chad: your Claude key didn\u2019t work, so this is my built-in answer. Check the AI switch above.');else if(!ai&&e&&e.code)msg.p.unshift('Couldn\u2019t reach Claude right now, chad. Built-in answer below.')}
 save();paint()}
 function scrollChat(){scr.scrollTop=scr.scrollHeight}
 async function handleAsk(k,text){if(busy)return;busy=true;S.chat.push({r:'u',p:[text]});
@@ -937,7 +961,9 @@ scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='ckedit'){ui.ckEdit=true;ui.resp=null;paint()}
  else if(a==='cheer'){b.classList.remove('cheered');void b.offsetWidth;b.classList.add('cheered');SFX.pop();const n=$('cheerNote');if(n)n.hidden=false}
  else if(a==='keyform'){ui.keyOpen=true;paint();const i=$('apiKey');if(i)i.focus()}
- else if(a==='keyoff'){setKey('');ui.keyOpen=false;paint()}
+ else if(a==='keyoff'){setKey('');setAiPref(false);ui.keyOpen=false;paint();toast('Key removed. Sigma is on built-in answers.')}
+ else if(a==='aitog'){const on=liveAI()||(aiPref()&&ui.keyOpen);if(on){setAiPref(false);ui.keyOpen=false;paint();SFX.blip&&SFX.blip()}else{setAiPref(true);if(aiAvail()){paint();SFX.ok&&SFX.ok();toast('AI on. Sigma is thinking with Claude now.')}else if(inClaude){paint()}else{ui.keyOpen=true;paint();const i=$('apiKey');if(i)i.focus()}}}
+ else if(a==='aicancel'){setAiPref(false);ui.keyOpen=false;paint()}
  else if(a==='restart')openModal('Restart from week 1?','Your start date becomes today, and your check-ins, photos and coach chat are cleared.','Restart',()=>{S.profile.start=ymd(today0());S.checkins=[];S.photos=[];S.chat=[];save();go('journey')});
  else if(a==='handdone'){ui.im='intro';go('onboard')}
  else if(a==='skipset')go('onboard');
@@ -957,7 +983,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 function formErr(f,m){let el=f.querySelector('.err');if(!el){el=document.createElement('p');el.className='err';el.setAttribute('role','alert');f.querySelector('button[type=submit]').before(el)}el.textContent=m;el.scrollIntoView({block:'center',behavior:'smooth'})}
 scr.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);
  if(f.id==='wzf'){wzNext(f);return}
- if(f.id==='keyf'){const k=(d.get('key')||'').trim();if(!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)){$('keyErr').textContent='That doesn\u2019t look like an Anthropic key. It starts with sk-ant-.';return}setKey(k);ui.keyOpen=false;S.chat=S.chat||[];paint();SFX.ok();return}
+ if(f.id==='keyf'){const k=(d.get('key')||'').trim();if(!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)){$('keyErr').textContent='That doesn\u2019t look like an Anthropic key. It starts with sk-ant-.';return}setKey(k);setAiPref(true);ui.keyOpen=false;S.chat=S.chat||[];paint();SFX.ok();toast('Connected. Sigma is on Claude AI now.');return}
  if(f.id==='obf'){if((d.get('name')||'').trim().length<2)return formErr(f,'Add your name or a nickname.');const ed=!!(S&&S.profile),pr=d.getAll('products'),c=d.get('concern'),st=ed?S.profile.start:d.get('start'),age=/^\d{1,2}$/.test((d.get('age')||'').trim())?parseInt(d.get('age'),10):0;
   if(!c||!pr.length||!st){return formErr(f,!c?'Pick what you’re treating.':!pr.length?'Pick at least one product.':'Add your start date.')}
   if(!age){return formErr(f,'Add your age.')}
@@ -978,20 +1004,22 @@ scr.addEventListener('input',e=>{if(e.target.id==='cmpR'){const v=e.target.value
 const CAPTIP={crown:'<b>Crown:</b> back camera, phone held above the back of your head, 3s timer on. Or ask a friend. Dry hair, no gel, same room and light as last time.',
  hairline:'<b>Hairline:</b> front camera, hair pushed back, face level, arm’s length. Dry hair, same room and light as last time.'};
 let cap=null;
-function prevPhoto(view){const l=S.photos.filter(p=>p.view===view).sort((a,b)=>a.week-b.week||a.date.localeCompare(b.date));return l[l.length-1]||null}
+function prevPhoto(view){const w=weekNow(),l=S.photos.filter(p=>p.view===view&&p.week<w).sort((a,b)=>a.week-b.week||a.date.localeCompare(b.date));return l[l.length-1]||null}
 function imgStats(src,sz){/* src: video/img/canvas. returns {lum, sharp} from a centre crop */
  sz=sz||128;const c=imgStats.c||(imgStats.c=document.createElement('canvas'));c.width=c.height=sz;const g=c.getContext('2d',{willReadFrequently:true});
  const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;if(!w||!h)return null;const m=Math.min(w,h);
  g.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,sz,sz);const d=g.getImageData(0,0,sz,sz).data,Y=new Float32Array(sz*sz);let sum=0;
  for(let i=0,j=0;j<Y.length;i+=4,j++){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];Y[j]=y;sum+=y}
  let n=0,ms=0,ss=0;for(let y=1;y<sz-1;y++)for(let x=1;x<sz-1;x++){const k=y*sz+x,L=4*Y[k]-Y[k-1]-Y[k+1]-Y[k-sz]-Y[k+sz];ms+=L;ss+=L*L;n++}
- const mu=ms/n;return{lum:Math.round(sum/Y.length),sharp:Math.round(ss/n-mu*mu)}}
-function qChips(st,ref){if(!st)return'<span><i></i>Checking…</span>';const out=[];
- if(ref!=null){const d=(st.lum-ref)/Math.max(ref,1);out.push(Math.abs(d)<=.15?'<span class="ok"><i></i>Light matches last photo</span>':`<span class="warn"><i></i>${d<0?'Darker':'Brighter'} than last photo</span>`)}
- else out.push(st.lum<60?'<span class="warn"><i></i>Too dark</span>':st.lum>215?'<span class="warn"><i></i>Too bright</span>':'<span class="ok"><i></i>Light OK</span>');
+ const mu=ms/n,so=Array.from(Y).sort((a,b)=>a-b);return{lum:Math.round(sum/Y.length),sharp:Math.round(ss/n-mu*mu),lo:Math.round(so[Math.floor(so.length*.05)]),hi:Math.round(so[Math.floor(so.length*.95)])}}
+function lightBad(st){return!st?null:(st.hi<95||st.lum<50)?'dark':(st.lo>190||st.lum>222)?'bright':null}
+function qChips(st,ref){if(!st)return'<span><i></i>Checking\u2026</span>';const out=[],lb=lightBad(st);
+ if(lb)out.push(`<span class="bad"><i></i>${lb==='dark'?'Too dark to compare':'Too bright, washed out'}</span>`);
+ else if(ref!=null){const d=(st.lum-ref)/Math.max(ref,1);out.push(Math.abs(d)<=.15?'<span class="ok"><i></i>Light matches last photo</span>':`<span class="warn"><i></i>${d<0?'Darker':'Brighter'} than last photo</span>`)}
+ else out.push(st.lum<75?'<span class="warn"><i></i>A bit dim, more light helps</span>':'<span class="ok"><i></i>Light OK</span>');
  out.push(st.sharp<40?'<span class="warn"><i></i>Might be blurry, hold still</span>':'<span class="ok"><i></i>Sharp</span>');return out.join('')}
 const GUIDE2='<svg class="guide2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".5"><circle cx="50" cy="50" r="30" stroke-dasharray="2 2"/><path d="M50 44v12M44 50h12"/><path d="M6 16V6h10M84 6h10v10M94 84v10H84M16 94H6V84" stroke-width="1"/></g></svg>';
-function openCap(){const view=ui.pv,pr=prevPhoto(view);cap={view,step:'live',facing:view==='hairline'?'user':'environment',timer:view==='crown',ghost:pr?.4:0,prev:pr,ref:pr&&pr.lum!=null?pr.lum:null,st:null};
+function openCap(){const view=ui.pv,pr=prevPhoto(view),rp=S.photos.find(p=>p.view===view&&p.week===weekNow())||null;cap={view,replace:rp,step:'live',facing:view==='hairline'?'user':'environment',timer:view==='crown',ghost:pr?.4:0,prev:pr,ref:pr&&pr.lum!=null?pr.lum:null,st:null};
  $('cap').hidden=false;document.body.style.overflow='hidden';
  if(pr&&pr.lum==null){const im=new Image();im.onload=()=>{const s2=imgStats(im);if(s2&&cap){cap.ref=s2.lum;pr.lum=s2.lum;pr.sharp=s2.sharp}};im.src=pr.src}
  renderCap();startCam()}
@@ -1004,13 +1032,13 @@ async function startCam(){if(!cap)return;stopCam();const vf=$('vf');
   const v=$('vid');if(!v){st.getTracks().forEach(t=>t.stop());return}v.srcObject=st;await v.play().catch(()=>{});
   const set=st.getVideoTracks()[0].getSettings?st.getVideoTracks()[0].getSettings():{};cap.mirror=(set.facingMode||cap.facing)==='user';$('vf').classList.toggle('mir',cap.mirror);
   $('shut').disabled=false;
-  cap.loop=setInterval(()=>{if(!cap||!$('vid'))return;const s2=imgStats($('vid'),96);if(s2){cap.st=s2;const q=$('qc');if(q)q.innerHTML=qChips(s2,cap.ref)}},450)}
+  cap.loop=setInterval(()=>{if(!cap||!$('vid'))return;const s2=imgStats($('vid'),96);if(s2){cap.st=s2;const q=$('qc');if(q)q.innerHTML=qChips(s2,cap.ref);const lb=lightBad(s2),vw=$('vwarn'),sh=$('shut');if(vw){vw.hidden=!lb;vw.textContent=lb==='dark'?'Too dark. Turn on a light or face a window.':'Too bright. Move out of direct light.'}if(sh&&!cap.cd)sh.disabled=!!lb}},450)}
  catch(e){cap.nocam=e&&e.name==='NotAllowedError'?'Camera permission was blocked. Allow it in your browser, or upload a photo instead.':'No camera available here.';renderCap()}}
 function renderCap(){if(!cap)return;const c=cap,pv=c.view==='crown'?'Crown':'Hairline',w=weekNow(),pr=c.prev;
  const ghost=pr&&c.ghost?`<img class="ghost" src="${esc(pr.src)}" alt="" style="opacity:${c.ghost}">`:'';
  const ghostRow=pr?`<label class="cap-row">Last photo overlay<input type="range" id="ghR" min="0" max="80" value="${Math.round(c.ghost*100)}" aria-label="Last photo overlay strength"></label>`:'';
  let body;
- if(c.step==='live'){body=`<div class="vf${c.mirror?' mir':''}" id="vf">${c.nocam?`<div class="vmsg">${esc(c.nocam)}</div>`:`<video id="vid" playsinline muted autoplay></video>${ghost}${GUIDE2}`}<div class="cd" id="cd"></div></div>
+ if(c.step==='live'){body=`<div class="vf${c.mirror?' mir':''}" id="vf">${c.nocam?`<div class="vmsg">${esc(c.nocam)}</div>`:`<video id="vid" playsinline muted autoplay></video>${ghost}${GUIDE2}<div class="vwarn" id="vwarn" hidden></div>`}<div class="cd" id="cd"></div></div>
  ${c.nocam?'':`<div class="qc" id="qc">${qChips(c.st,c.ref)}</div>`}
  ${c.nocam?'':ghostRow}
  <div class="cap-ctl"><div class="side"><button class="cbtn" type="button" data-cap="flip" ${c.nocam?'disabled':''}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></span>Flip</button></div>
@@ -1022,9 +1050,9 @@ function renderCap(){if(!cap)return;const c=cap,pv=c.view==='crown'?'Crown':'Hai
  <div class="qc" id="qc">${qChips(c.st,c.ref)}</div>
  <label class="cap-row">Zoom<input type="range" id="zR" min="100" max="300" value="${Math.round(c.z*100)}" aria-label="Zoom"></label>
  ${ghostRow}
- ${c.st&&c.ref!=null&&Math.abs(c.st.lum-c.ref)/Math.max(c.ref,1)>.15?'<p class="cap-tip">Different light from last time can look like a change in hair when it isn’t. Retake in the same spot if you can.</p>':''}
- <div class="row2"><button class="btn ghost" type="button" data-cap="retake">Retake</button><button class="btn coral" type="button" data-cap="save">Save photo</button></div>`}
- $('cap').innerHTML=`<div class="cap-in"><div class="cap-hd"><h3>${pv} photo<small>Week ${w}${pr?` · last one: week ${pr.week}`:' · baseline'}</small></h3><button class="cap-x" type="button" data-cap="close" aria-label="Close">×</button></div>${body}</div>`;
+ ${lightBad(c.st)?`<p class="cap-tip bad">${lightBad(c.st)==='dark'?'This photo is too dark to compare with later ones, so it can\u2019t be saved. Turn on a bright light or stand facing a window, then retake.':'This photo is washed out by strong light, so it can\u2019t be saved. Move out of direct sunlight or away from the lamp, then retake.'}</p>`:c.st&&c.ref!=null&&Math.abs(c.st.lum-c.ref)/Math.max(c.ref,1)>.15?'<p class="cap-tip">Different light from last time can look like a change in hair when it isn\u2019t. Retake in the same spot if you can.</p>':''}
+ <div class="row2"><button class="btn ghost" type="button" data-cap="retake">Retake</button><button class="btn coral" type="button" data-cap="save" ${lightBad(c.st)?'disabled':''}>Save photo</button></div>`}
+ $('cap').innerHTML=`<div class="cap-in"><div class="cap-hd"><h3>${c.replace?'Retake ':''}${pv} photo<small>Week ${w}${pr?` · last one: week ${pr.week}`:' · baseline'}${c.replace?' · replaces this week\u2019s':''}</small></h3><button class="cap-x" type="button" data-cap="close" aria-label="Close">×</button></div>${body}</div>`;
  if(c.step==='live'&&c.stream){const v=$('vid');v.srcObject=c.stream;v.play().catch(()=>{});$('shut').disabled=false}
  if(c.step==='align')drawAlign()}
 function toAlign(src,mirror){stopCam();cap.img=src;cap.flip=!!mirror;cap.z=1;cap.tx=0;cap.ty=0;cap.st=imgStats(src);cap.step='align';renderCap();SFX.pop&&SFX.pop()}
@@ -1036,8 +1064,10 @@ function shoot(){const v=$('vid');if(!v||!v.videoWidth)return;const c=document.c
  c.getContext('2d').drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,c.width,c.height);const f=document.createElement('div');f.className='flash';$('vf').appendChild(f);SFX.ok&&SFX.ok();
  setTimeout(()=>{if(cap)toAlign(c,false)},260)}
 function capShoot(){if(!cap||cap.cd)return;if(!cap.timer){shoot();return}let n=3;const cd=$('cd'),tick=()=>{if(!cap){return}if(n===0){clearInterval(cap.cd);cap.cd=null;cd.innerHTML='';shoot();return}cd.innerHTML=`<b>${n}</b>`;SFX.blip&&SFX.blip();n--};$('shut').disabled=true;tick();cap.cd=setInterval(tick,900)}
-function capSave(){const c=cap,cv=document.createElement('canvas');drawAlign(cv,640);const src=cv.toDataURL('image/jpeg',.74),st=imgStats(cv);
- const xb=xpOf(),view=c.view;S.photos.push({id:'p'+Date.now(),view,week:weekNow(),date:ymd(today0()),src,lum:st&&st.lum,sharp:st&&st.sharp});save();closeCap();ui.pv=view;paint();xpAfter(xb);
+function capSave(){const c=cap;if(c.st&&lightBad(c.st))return;const cv=document.createElement('canvas');drawAlign(cv,640);const src=cv.toDataURL('image/jpeg',.74),st=imgStats(cv);
+ const xb=xpOf(),view=c.view,rp=c.replace&&S.photos.find(p=>p.id===c.replace.id);
+ if(rp){Object.assign(rp,{src,date:ymd(today0()),lum:st&&st.lum,sharp:st&&st.sharp});save();closeCap();ui.pv=view;paint();toast('Week '+rp.week+' photo replaced.');return}
+ S.photos.push({id:'p'+Date.now(),view,week:weekNow(),date:ymd(today0()),src,lum:st&&st.lum,sharp:st&&st.sharp});save();closeCap();ui.pv=view;paint();xpAfter(xb);
  toast(c.prev?'Locked in. Same spot next time, chad.':'Baseline locked in. Next one in 4 weeks.')}
 $('cap').addEventListener('click',e=>{const b=e.target.closest('[data-cap]');if(!b||!cap)return;const a=b.dataset.cap;
  if(a==='close')closeCap();else if(a==='flip'){cap.facing=cap.facing==='user'?'environment':'user';cap.mirror=false;startCam()}
