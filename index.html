@@ -199,6 +199,13 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .msg.c{align-self:flex-start;background:var(--soft);border-bottom-left-radius:6px}
 .msg .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .msg .acts .btn{width:auto;min-height:40px;font-size:14px;padding:8px 14px;border-radius:12px}
+.myth{margin-top:14px;background:var(--app);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px}
+.my-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.my-h .lbl{margin:0}.my-h .lnk{margin:0;text-decoration:none}
+.my-m,.my-f{display:flex;gap:10px;align-items:flex-start;margin:0;line-height:1.45}.my-m{color:var(--mute);margin-bottom:8px}.my-m s{text-decoration-color:rgba(220,60,60,.6)}
+.my-f{color:var(--ink);font-weight:500}
+.my-m i,.my-f i{flex:none;width:22px;height:22px;border-radius:99px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;margin-top:1px}
+.my-m i{background:light-dark(#ffe3e3,rgba(255,80,80,.18));color:#d63b3b}.my-f i{background:light-dark(#dcf7e6,rgba(46,204,113,.18));color:#1f9d55}
+.flipin{animation:flipin .45s cubic-bezier(.2,.8,.2,1)}@keyframes flipin{from{opacity:0;transform:perspective(600px) rotateX(-35deg) translateY(-6px)}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
 .aisw{display:flex;align-items:center;gap:8px;font:700 12px Sora,sans-serif;color:var(--mute);letter-spacing:.04em;cursor:pointer}
 .sw{width:50px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0;transition:background .25s}
@@ -728,12 +735,30 @@ function ckCard(){const w=weekNow(),done=S.checkins.find(c=>c.week===w),ed=ui.ck
  return`<section class="ckc">${head}<form class="f" id="ckf">${Q.map(([n,l,os])=>`<fieldset><legend>${l}</legend><div class="opts">${os.map(([v,t])=>`<label class="opt"><input type="radio" name="${n}" value="${v}" ${done&&done[n]===v?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>`).join('')}
 <label><span style="display:block;font-weight:600;margin-bottom:10px">Anything else? <span style="color:var(--mute);font-weight:400">(optional)</span></span><textarea class="txt" name="note" maxlength="280" placeholder="e.g. travelled for 3 days, forgot my serum">${esc(done?done.note:'')}</textarea></label>
 <button class="btn coral" type="submit">${done?'Update check-in':'Save check-in'}</button></form></section>`}
+const MYTHS={
+ fast:['If it works, I’ll see results in a few weeks.','Hair grows about 1 cm a month and follicles change slowly. Most treatments take 3 to 6 months to show anything, and up to a year to judge fairly.'],
+ shed:['More hair fall means the treatment is failing.','Minoxidil often causes temporary shedding in the first weeks or months, as old hairs make way for new ones. It usually settles. If it worries you or lasts long, ask a doctor.'],
+ minobald:['Minoxidil makes you go bald later.','If you stop, the hair it was helping is slowly lost, back to roughly where you’d have been without it. It doesn’t make you balder than that.'],
+ cap:['Caps and helmets cause baldness.','Normal caps and helmets don’t cause pattern hair loss. Genes and hormones are the main drivers. Only very tight, constant pulling on hair damages it.'],
+ oil:['Oiling regrows lost hair.','Oiling can make your scalp and hair feel better, but there’s no good evidence it regrows hair lost to pattern baldness.'],
+ wash:['Washing hair often makes it fall.','Hairs that come out in the shower were already shed and loose. Washing doesn’t cause pattern hair loss.'],
+ young:['Only older guys go bald.','Pattern hair loss can start in your late teens or twenties. Starting early is when treatment has the most hair to protect.'],
+ friend:['If it worked for my friend, it’ll work for me.','Hair loss has different causes and patterns. Switching because of someone else’s results usually just restarts your clock. A doctor can tell what fits you.'],
+ nonew:['No new hair means it failed.','Slowing or stopping hair loss is a real result. Compare your first photo with a new one in the same light before you decide.'],
+ supp:['Supplements alone can fix pattern baldness.','Supplements help if you’re actually low in something, like iron or vitamin D. On their own, they don’t stop pattern hair loss.'],
+ trans:['A transplant fixes it for good, no treatment needed.','A transplant moves existing hair. It doesn’t stop the rest from thinning, which is why doctors often continue treatment alongside it.'],
+ stress:['Hair fall from stress is permanent.','Sudden heavy shedding after stress, illness or a crash diet usually grows back within months once the trigger passes.']};
+const MYPH={settle:['fast','young','cap','wash','oil'],doubt:['shed','minobald','friend','stress','wash'],signs:['nonew','supp','oil','friend'],judge:['nonew','trans','minobald','friend']};
+function mythCard(anim){const w=weekNow(),pn=phaseNow(),ph=pn.k;let fr=(MYPH[ph]||MYPH.settle).filter(k=>k!=='shed'||has('minox'));const r=Math.max(0,w-1-pn.a)%fr.length;fr=fr.slice(r).concat(fr.slice(0,r));
+ const order=fr.concat(Object.keys(MYTHS).filter(k=>!fr.includes(k))),k=order[(ui.myth||0)%order.length],[m,f]=MYTHS[k];
+ return`<div class="myth${anim?' flipin':''}" id="myth"><div class="my-h"><p class="lbl">Myth vs fact</p><button type="button" class="lnk" data-act="mythnext">Next myth ›</button></div>
+<p class="my-m"><i aria-hidden="true">✕</i><span><s>${esc(m)}</s></span></p><p class="my-f"><i aria-hidden="true">✓</i><span>${esc(f)}</span></p></div>`}
 function vJourney(){const x=ctx(),st=streak(),last=S.checkins[S.checkins.length-1],ck=S.checkins.some(c=>c.week===x.w),due=S.photos.length?Math.max(...S.photos.map(p=>p.week))+4:x.w,quit=!!(last&&last.mood==='quit'&&!ck);
 const band=`<section class="hero-band"><div class="hb-in"><div class="hb-top"><span class="lvl">Stage ${LVL[x.ph.k]} · ${esc(x.P.name)}</span><span class="wk2">${x.name?esc(x.name)+' · ':''}Week ${x.w} / ${x.H}</span></div>
 <div class="hb-talk">${SIGMA(92)}<div class="hb-say"><p class="who">Sigma Man</p>${quit?'You wanted to quit last week, chad. Before you decide anything, check in below or talk it through with me.':sigLine(x)}${quit?'<button class="btn coral sm" type="button" data-act="ask" data-q="switch" style="margin-top:10px;width:100%">Talk it through</button>':''}</div></div>${xpbar(x)}</div></section>`;
 const side=`${rankCard()}${due<=x.w?`<div class="nudge"><div><p class="lbl">Progress photo due</p><p>Same light and angle as last time.</p></div><button class="btn pri sm" type="button" data-act="photo">Add photo</button></div>`:''}
 <div class="gstats"><div class="gs">${ICO.flame}<div><b data-n="${st}" data-suf=" wk">${st} wk</b><span>Check-in streak</span></div></div><div class="gs">${ICO.target}<div><b ${x.c===null?'':`data-n="${x.c}" data-suf="%"`}>${x.c===null?'–':x.c+'%'}</b><span>Consistency</span></div></div><div class="gs">${ICO.cam}<div><b data-n="${S.photos.length}">${S.photos.length}</b><span>Photos</span></div></div></div>
-<div class="normal"><b>Normal right now:</b> ${SH[x.ph.k].normal}</div>`;
+<div class="normal"><b>Normal right now:</b> ${SH[x.ph.k].normal}</div>${mythCard()}`;
 return`${band}<div class="pad"><div class="two"><div>${ckCard()}</div><div>${side}</div></div></div>`}
 function vProfile(){const x=ctx(),nm=S.profile.name||'',ini=(nm.trim()[0]||'?').toUpperCase(),fd=v=>parseD(v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 return`<div class="pad"><div class="two"><div><div class="pcard"><div class="pbadge">${badge(rankOf().k,64)}</div><div><h1>${nm?esc(nm):'Chad'}</h1><span class="lvl">${rankOf().n} · ${fmt(xpOf())} XP</span></div>
@@ -993,6 +1018,7 @@ scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='handdone'){ui.im='intro';go('onboard')}
  else if(a==='skipset')go('onboard');
  else if(a==='mute'){setMute(!muted);if(!muted)SFX.ok();if(ui.view==='intro'){b.innerHTML=SPK(!muted);b.setAttribute('aria-label',muted?'Turn sound on':'Mute sound')}else paint()}
+ else if(a==='mythnext'){ui.myth=(ui.myth||0)+1;const el=$('myth');if(el){el.outerHTML=mythCard(true)}SFX.pop&&SFX.pop()}
  else if(a==='istart'){ui.started=true;unlock();SFX.ok();paint()}
  else if(a==='inext'){const el=$('line');if(typer){clearInterval(typer);typer=null;stopTalk();if(el)el.textContent=el.dataset.full}else{ui.il=(ui.il||0)+1;paint()}}
  else if(a==='go')go(b.dataset.v);
