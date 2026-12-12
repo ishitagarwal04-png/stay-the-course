@@ -1019,23 +1019,23 @@ async function handleAsk(k,text){if(busy)return;busy=true;S.chat.push({r:'u',p:[
  busy=false}
 
 /* ---------- demo ---------- */
-function hairArt(seed,label){const c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d');let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;
+function hairArt(seed,label,dens){dens=dens||1;const c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d');let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;
 g.fillStyle='#dde6f6';g.fillRect(0,0,360,360);g.fillStyle='#ddb08e';g.beginPath();g.ellipse(180,190,140,150,0,0,Math.PI*2);g.fill();
 g.strokeStyle='#2a1c14';g.lineWidth=1.1;g.lineCap='round';
-for(let i=0;i<4200;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*140,px=180+Math.cos(a)*d,py=190+Math.sin(a)*d*1.07,cr=Math.hypot(px-186,py-172),keep=cr>78?.93:.36*(.3+.7*cr/78);
+for(let i=0;i<4200;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*140,px=180+Math.cos(a)*d,py=190+Math.sin(a)*d*1.07,cr=Math.hypot(px-186,py-172),keep=cr>78?.93:Math.min(.93,.36*dens*(.3+.7*cr/78));
  if(r()<keep){const L=5+r()*7,an=a+(r()-.5)*.9;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(an)*L,py+Math.sin(an)*L);g.stroke()}}
 g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,324,360,36);g.fillStyle='#fff';g.font='600 15px Inter,sans-serif';g.fillText('Illustration · '+label,14,347);return c.toDataURL('image/jpeg',.8)}
 function startDemo(skip){const st=new Date(today0());st.setDate(st.getDate()-45);
 const ck=[['all','same','good'],['most','same','good'],['all','more','unsure'],['most','more','unsure'],['most','same','unsure'],['some','same','quit']];
 S={demo:true,joined:ymd(st),profile:{age:24,concern:'crown',products:['minox','serum','vit','shampoo'],start:ymd(st),name:'Revant'},
 checkins:ck.map(([adh,fall,mood],i)=>({week:i+1,adh,fall,mood,note:'',date:ymd(new Date(st.getTime()+i*7*864e5))})),
-photos:[{id:'d1',view:'crown',week:1,date:ymd(st),src:hairArt(7,'week 1')},{id:'d2',view:'crown',week:5,date:ymd(new Date(st.getTime()+28*864e5)),src:hairArt(91,'week 5')}],chat:[]};
+photos:[{id:'d1',view:'crown',week:1,date:ymd(st),src:hairArt(7,'week 1',.7)},{id:'d2',view:'crown',week:5,date:ymd(new Date(st.getTime()+28*864e5)),src:hairArt(7,'week 5',1.25)}],chat:[]};
 const own=load();ui={view:'welcome',resp:null,pv:'crown',err:'',tour:0,tourSkip:!!skip,own:!!(own&&own.profile&&!own.out)};$('exitDemo').textContent=ui.own?'Back to mine':'Set up mine';go('journey')}
 
 /* ---------- paint + events ---------- */
 const TOUR=[{v:'journey',sel:'.hero-band',t:'This is Revant, chad. Week 7, the doubt zone, and he wanted to quit last week. Up top, Sigma tells him what’s normal and how far he is from a fair verdict.',b:'Next'},
 {v:'journey',sel:'#ckf fieldset:nth-of-type(3),#ckf button[type=submit]',alt:'.ckc',t:'Right below: his 3-tap weekly check-in. Pick “Ready to quit” and save it. See who shows up.',b:'Next'},
-{v:'progress',sel:'#cmp',t:'Progress keeps everything in one place. The mirror can’t show slow change, but photos can. Drag the slider.',b:'Next'},
+{v:'progress',sel:'#cmp',t:'Progress keeps everything in one place. The mirror can’t show slow change, but photos can. Watch week 1 vs week 5 side by side. Early change is small, and that’s exactly why photos beat the mirror.',b:'Next'},
 {v:'squad',sel:'.lb-row.me,.rcard',selD:'.lb,.rcard',t:'Now the fun part. Every check-in, photo and streak earns XP, so you climb from Noob all the way to GOAT. Your squad is guys who started around when you did, so you race them. Ghost your plan for 2+ weeks and you drop to Ghee Khatam.',b:'Next'},
 {v:'coach',sel:'.chips',t:'And this is where you bring every doubt. Tap a question. Now meet the guy who answers them.',b:'Meet your coach'}];
 function paintTour(){const el=$('tour'),i=ui.tour;if(i==null||!(S&&S.demo)||!TOUR.some(t=>t.v===ui.view)){el.hidden=true;el.innerHTML='';return}
@@ -1066,7 +1066,7 @@ $('tabs').hidden=!on;$('topbar').hidden=!on;$('app').classList.toggle('nonav',!o
 document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.tab===v&&b.setAttribute('aria-current','page')));
 scr.innerHTML=v==='intro'?vIntro():v==='welcome'?vWelcome():v==='onboard'?vOnboard():v==='journey'?vJourney():v==='progress'?vProgress():v==='squad'?vSquad():v==='profile'?vProfile():vCoach();
 if(v==='coach'){scrollChat();const hd=scr.querySelector('.coach-hd .char');if(hd)hd.classList.toggle('talking',S.chat.some(m=>m.typing))}if(v==='intro')typeLine();ui.err='';
- if(changed){const ord=['journey','progress','squad','coach','profile'],d=ord.indexOf(v)-ord.indexOf(prevV);scr.classList.remove('vin','vl','vr','vf');void scr.offsetWidth;scr.classList.add('vin',ord.includes(v)&&ord.includes(prevV)?(d>0?'vr':'vl'):'vf');clearTimeout(paint.t);paint.t=setTimeout(()=>scr.classList.remove('vin','vl','vr','vf'),1100);countUp()}try{musicSync();updMus()}catch(e){}}
+ if(changed){const ord=['journey','progress','squad','coach','profile'],d=ord.indexOf(v)-ord.indexOf(prevV);scr.classList.remove('vin','vl','vr','vf');void scr.offsetWidth;scr.classList.add('vin',ord.includes(v)&&ord.includes(prevV)?(d>0?'vr':'vl'):'vf');clearTimeout(paint.t);paint.t=setTimeout(()=>scr.classList.remove('vin','vl','vr','vf'),1100);countUp()}try{musicSync();updMus()}catch(e){}if(ui.tour!=null&&v==='progress'){cmpDemo.on=false;setTimeout(cmpDemo,50)}}
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;scr.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,suf=el.dataset.suf||'';if(!n)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=v+suf;if(k<1)requestAnimationFrame(step)};el.textContent='0'+suf;requestAnimationFrame(step)})}
 const VIEWS=['intro','welcome','onboard','journey','checkin','progress','squad','coach','profile'];let skipHash=0;
 function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='checkin')v='journey';if(v==='intro'&&isIn())v='journey';if(S&&S.demo){if(v==='onboard')v='profile';if(ui.tour!=null&&v!==TOUR[ui.tour].v)v=TOUR[ui.tour].v}return v}
@@ -1139,7 +1139,12 @@ scr.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new Form
   if(!c.adh||!c.fall||!c.mood){return formErr(f,'Answer all three questions.')}
   S.checkins=S.checkins.filter(x=>x.week!==c.week).concat(c).sort((a,b)=>a.week-b.week);const xb=ui.ckEdit?xpOf():xpOf({...S,checkins:S.checkins.filter(q=>q.week!==c.week)});save();ui.ckEdit=false;ui.resp=respond(c);if(c.mood==='quit')SFX.sigma();else{SFX.ok();confetti()}paint();const sv=scr.querySelector('.ckc');if(sv&&ui.tour==null)sv.scrollIntoView({block:'center',behavior:'smooth'});xpAfter(xb)}
  else if(f.id==='askf'){const t=(d.get('q')||'').trim();if(t)handleAsk(null,t)}});
-scr.addEventListener('input',e=>{if(e.target.id==='cmpR'){const v=e.target.value;$('cmpTop').style.clipPath=`inset(0 0 0 ${v}%)`;$('cmpLine').style.left=v+'%'}});
+function setCmp(v){const t=$('cmpTop'),l=$('cmpLine'),r=$('cmpR');if(!t||!l)return false;t.style.clipPath=`inset(0 0 0 ${v}%)`;l.style.left=v+'%';if(r)r.value=Math.round(v);return true}
+function cmpDemo(){if(cmpDemo.on||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cmp=$('cmp');if(!cmp)return;cmpDemo.on=true;const t0=performance.now(),stop=()=>{cmpDemo.on=false};
+ const quit=()=>{stop();cmp.removeEventListener('pointerdown',quit);const r=$('cmpR');if(r)r.removeEventListener('pointerdown',quit)};cmp.addEventListener('pointerdown',quit);const r0=$('cmpR');if(r0)r0.addEventListener('pointerdown',quit);
+ const step=now=>{if(!cmpDemo.on)return;if(ui.tour==null||ui.view!=='progress'||!document.body.contains(cmp)){stop();return}const k=(now-t0)/1000;const v=50+38*Math.sin(k*Math.PI*2/3.6);if(!setCmp(v)){stop();return}requestAnimationFrame(step)};
+ setTimeout(()=>requestAnimationFrame(step),600)}
+scr.addEventListener('input',e=>{if(e.target.id==='cmpR'){cmpDemo.on=false;const v=e.target.value;$('cmpTop').style.clipPath=`inset(0 0 0 ${v}%)`;$('cmpLine').style.left=v+'%'}});
 /* ---- guided photo capture ---- */
 const CAPTIP={crown:'<b>Crown:</b> back camera, phone held above the back of your head, 3s timer on. Or ask a friend. Dry hair, no gel, same room and light as last time.',
  hairline:'<b>Hairline:</b> front camera, hair pushed back, face level, arm’s length. Dry hair, same room and light as last time.'};
