@@ -50,7 +50,7 @@ button{cursor:pointer}
 <div class="wrap">
   <main class="app" id="app" aria-label="Stay the Course app">
     <div class="demo-bar" id="demoBar" hidden><span>Demo · Revant, week 7</span><button id="exitDemo" type="button">Set up mine</button></div>
-    <header class="topbar" id="topbar" hidden><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1450d2"/><stop offset="1" stop-color="#0a2366"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg1)"/><path d="M13 49c10 0 9-13 19-13s9-14 19-14" stroke="#ffa21f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="13" cy="49" r="4.5" fill="#fff"/><path d="M50 24V9l11 4.5-11 4.5" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>Stay the Course</b></div><span class="wkc" id="wkc"></span></header>
+    <header class="topbar" id="topbar" hidden><div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1450d2"/><stop offset="1" stop-color="#0a2366"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg1)"/><path d="M13 49c10 0 9-13 19-13s9-14 19-14" stroke="#ffa21f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="13" cy="49" r="4.5" fill="#fff"/><path d="M50 24V9l11 4.5-11 4.5" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>Stay the Course</b></div><button class="musb" id="musTop" type="button" aria-label="Music"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path class="mslash" d="M3 3l18 18"/></svg></button><span class="wkc" id="wkc"></span></header>
     <div class="scr" id="scr"></div>
     <div class="tour" id="tour" hidden role="region" aria-label="Demo tour"></div>
     <nav class="tabs" id="tabs" hidden aria-label="Sections">
@@ -60,6 +60,7 @@ button{cursor:pointer}
       <button type="button" data-tab="squad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Squad</button>
       <button type="button" data-tab="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2z"/></svg>Coach</button>
       <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+      <button type="button" class="musb side" id="musSide" aria-label="Music"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path class="mslash" d="M3 3l18 18"/></svg><span>Music</span></button>
     </nav>
   </main>
 </div>
@@ -256,6 +257,13 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><h3 id="mT">Log out?</h3><p id="mP">This deletes your plan, check-ins and photos from this device.</p><div class="row2"><button class="btn ghost sm" type="button" id="mNo">Cancel</button><button class="btn coral sm" type="button" id="mYes">Delete</button></div></div></div>
 <style>
+.brand{min-width:0}.brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:430px){.wkx{display:none}}@media(max-width:350px){.brand b{font-size:15px}}
+.musb{flex:none;width:34px;height:34px;border-radius:99px;border:0;background:var(--mint);color:var(--forest);display:grid;place-items:center;cursor:pointer;transition:transform .2s,background .2s}
+.musb:hover{transform:scale(1.08)}.musb .mslash{display:none}.musb.off{background:var(--soft);color:var(--mute)}.musb.off .mslash{display:inline}
+.musb:not(.off) svg{animation:musbob 1.5s ease-in-out infinite}@keyframes musbob{50%{transform:translateY(-2px) rotate(-6deg)}}
+.tabs .musb.side{display:none}
+@media(min-width:960px){.tabs .musb.side{display:flex;flex-direction:row;gap:10px;width:auto;height:auto;min-height:44px;border-radius:12px;padding:0 14px;justify-content:flex-start;margin-top:4px;background:none;font-size:14px;font-weight:600;color:var(--mute)}.tabs .musb.side:not(.off){color:var(--forest)}.tabs .musb.side svg{width:20px;height:20px}}
 .topbar{flex:none;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--app)}
 .brand{display:flex;align-items:center;gap:9px;flex:1}.brand b,.nav-brand b{font:700 16px Sora,sans-serif;letter-spacing:-.01em}
 .wkc{font:700 12px Sora,sans-serif;background:var(--coral);color:#1d1400;border-radius:8px;padding:5px 9px;white-space:nowrap}
@@ -675,14 +683,16 @@ const SFX={ishu:()=>{pluck(784,0,.11,.3);pluck(1047,.1,.12,.45)},
   if(AC&&!muted&&AC.state==='running'){try{const c=AC,t=c.currentTime+.35;[262,330,392,523].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i%2?'sine':'triangle';o.frequency.value=f;o.detune.value=i*3-4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.065,t+.7);g.gain.setValueAtTime(.065,t+1.3);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+2.5)})}catch(e){}}
   [[392,.45],[523,.75],[659,1.05],[784,1.35],[1047,1.75]].forEach(([f,d],i)=>{tone(f,d,i===4?1.1:.6,'sine',.14);tone(f*2,d,.25,'sine',.035)})},
  ok:()=>{[523,659,784,1047].forEach((f,i)=>pluck(f,i*.085,.09,.4))}};
-function setMute(m){muted=m;try{localStorage.setItem('stc.mute',m?'1':'0')}catch(e){}try{musicSync()}catch(e){}}
+function setMute(m){muted=m;try{localStorage.setItem('stc.mute',m?'1':'0')}catch(e){}try{musicSync();updMus()}catch(e){}}
 /* ---- original lo-fi loop, synthesized live: intro, tour and setup only ---- */
 function musicPref(){try{return localStorage.getItem('stc.music')!=='off'}catch(e){return true}}
 function setMusicPref(on){try{on?localStorage.removeItem('stc.music'):localStorage.setItem('stc.music','off')}catch(e){}}
 const MUS={on:false,timer:null,next:0,step:0,g:null,noise:null};
 const MCH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]];/* Cmaj7 Am7 Fmaj7 G6 */
 const MARP=[0,2,1,3,2,1,3,2],MHIT=[1,0,1,1,0,1,1,0],E8=60/80/2;
-function musicWanted(){return!!(AC&&AC.state==='running'&&!muted&&musicPref()&&!document.hidden&&(ui.view==='intro'||ui.view==='welcome'||ui.tour!=null||(ui.view==='onboard'&&!isIn())))}
+function musicWanted(){return!!(AC&&AC.state==='running'&&!muted&&musicPref()&&!document.hidden)}
+function updMus(){const on=musicPref()&&!muted;document.querySelectorAll('.musb').forEach(b=>{b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Turn music off':'Turn music on')})}
+function toggleMusic(){const on=!(musicPref()&&!muted);setMusicPref(on);if(on&&muted)setMute(false);musicSync();updMus();toast(on?'Music on. Vibe and grind, chad.':'Music off.');if(ui.view==='profile')paint()}
 function musicSync(){const w=musicWanted();if(w&&!MUS.on)musicStart();else if(!w&&MUS.on)musicStop()}
 function mNote(f,t,d,type,v,lp){const c=AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.35,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);
  if(lp){const f2=c.createBiquadFilter();f2.type='lowpass';f2.frequency.value=lp;o.connect(f2);f2.connect(g)}else o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+d+.05)}
@@ -840,7 +850,7 @@ return`<div class="pad"><div class="two"><div><div class="pcard"><div class="pba
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>'}
 <a class="btn ghost" href="${DOC}" target="_blank" rel="noopener" style="margin-top:10px">Talk to a Man Matters doctor</a>
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="margin-top:10px">Take the app tour</button>'}
-<button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound: ${muted?'Off':'On'}</button><button class="btn ghost" type="button" data-act="music" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> Intro &amp; tour music: ${musicPref()?'On':'Off'}</button>
+<button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound: ${muted?'Off':'On'}</button><button class="btn ghost" type="button" data-act="music" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> Music: ${musicPref()&&!muted?'On':'Off'}</button>
 <button class="btn coral" type="button" data-act="logout" style="margin-top:10px">${S.demo?(ui.own?'Back to my journey':'Set up my own journey'):'Log out'}</button>
 <p class="fine" style="margin-top:12px">${S.demo?'This is sample data for the demo. Exiting returns you to your own journey, if you have one.':'Your progress is saved on this device. Logging back in brings it all back.'} General information, not medical advice.</p></div></div></div>`}
 const RANKS=[{k:'noob',n:'Noob',xp:0,c:'#8f9bb8'},{k:'rookie',n:'Rookie',xp:150,c:'#5b8cff'},{k:'grinder',n:'Grinder',xp:350,c:'#1f9e94'},{k:'nerd',n:'Nerd',xp:600,c:'#1450d2'},{k:'chad',n:'Chad',xp:900,c:'#db3f7a'},{k:'sigma',n:'Sigma',xp:1300,c:'#ff9a12'},{k:'gigachad',n:'Gigachad',xp:1800,c:'#e5483f'},{k:'master',n:'Master',xp:2500,c:'#8b5cf6'},{k:'legend',n:'Legend',xp:3400,c:'#e0ad00'},{k:'goat',n:'GOAT',xp:4500,c:'#13151f'}];
@@ -1052,11 +1062,11 @@ scr.addEventListener('scroll',()=>{if(ui.tour!=null)placeTour()},{passive:true})
 addEventListener('resize',()=>{if(ui.tour!=null)placeTour()});
 function paint(){const prevV=ui._pv,changed=prevV!==ui.view;ui._pv=ui.view;const v=ui.view,on=isIn()&&!['welcome','onboard','intro'].includes(v);
 
-$('tabs').hidden=!on;$('topbar').hidden=!on;$('app').classList.toggle('nonav',!on);if(on){const rk=rankOf();$('wkc').innerHTML=`${badge(rk.k,18)}<span>${rk.n} · ${fmt(xpOf())} XP</span>`}$('demoBar').hidden=!(S&&S.demo)||ui.tour!=null;$('exitDemo').hidden=!!(S&&S.demo&&ui.tour!=null&&!ui.tourSkip);paintTour();
+$('tabs').hidden=!on;$('topbar').hidden=!on;$('app').classList.toggle('nonav',!on);if(on){const rk=rankOf();$('wkc').innerHTML=`${badge(rk.k,18)}<span>${rk.n}<span class="wkx"> · ${fmt(xpOf())} XP</span></span>`}$('demoBar').hidden=!(S&&S.demo)||ui.tour!=null;$('exitDemo').hidden=!!(S&&S.demo&&ui.tour!=null&&!ui.tourSkip);paintTour();
 document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.tab===v&&b.setAttribute('aria-current','page')));
 scr.innerHTML=v==='intro'?vIntro():v==='welcome'?vWelcome():v==='onboard'?vOnboard():v==='journey'?vJourney():v==='progress'?vProgress():v==='squad'?vSquad():v==='profile'?vProfile():vCoach();
 if(v==='coach'){scrollChat();const hd=scr.querySelector('.coach-hd .char');if(hd)hd.classList.toggle('talking',S.chat.some(m=>m.typing))}if(v==='intro')typeLine();ui.err='';
- if(changed){const ord=['journey','progress','squad','coach','profile'],d=ord.indexOf(v)-ord.indexOf(prevV);scr.classList.remove('vin','vl','vr','vf');void scr.offsetWidth;scr.classList.add('vin',ord.includes(v)&&ord.includes(prevV)?(d>0?'vr':'vl'):'vf');clearTimeout(paint.t);paint.t=setTimeout(()=>scr.classList.remove('vin','vl','vr','vf'),1100);countUp()}try{musicSync()}catch(e){}}
+ if(changed){const ord=['journey','progress','squad','coach','profile'],d=ord.indexOf(v)-ord.indexOf(prevV);scr.classList.remove('vin','vl','vr','vf');void scr.offsetWidth;scr.classList.add('vin',ord.includes(v)&&ord.includes(prevV)?(d>0?'vr':'vl'):'vf');clearTimeout(paint.t);paint.t=setTimeout(()=>scr.classList.remove('vin','vl','vr','vf'),1100);countUp()}try{musicSync();updMus()}catch(e){}}
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;scr.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,suf=el.dataset.suf||'';if(!n)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=v+suf;if(k<1)requestAnimationFrame(step)};el.textContent='0'+suf;requestAnimationFrame(step)})}
 const VIEWS=['intro','welcome','onboard','journey','checkin','progress','squad','coach','profile'];let skipHash=0;
 function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='checkin')v='journey';if(v==='intro'&&isIn())v='journey';if(S&&S.demo){if(v==='onboard')v='profile';if(ui.tour!=null&&v!==TOUR[ui.tour].v)v=TOUR[ui.tour].v}return v}
@@ -1073,6 +1083,7 @@ function wipe(){S=null;try{localStorage.removeItem(KEY)}catch(e){}ui.tour=null;g
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 function exitDemo(){S=load();ui.tour=null;ui.prev=null;go(isIn()?'journey':S&&S.out&&S.profile?'welcome':'onboard')}
 $('exitDemo').addEventListener('click',exitDemo);
+$('musTop').addEventListener('click',toggleMusic);$('musSide').addEventListener('click',toggleMusic);
 $('mNo').addEventListener('click',()=>{$('modal').hidden=true;if(modalNoFn){const f=modalNoFn;modalNoFn=null;f()}});
 $('mYes').addEventListener('click',()=>{$('modal').hidden=true;if(modalFn)modalFn()});
 scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -1092,7 +1103,7 @@ scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='skipset')go('onboard');
  else if(a==='mute'){setMute(!muted);if(!muted)SFX.ok();if(ui.view==='intro'){b.innerHTML=SPK(!muted);b.setAttribute('aria-label',muted?'Turn sound on':'Mute sound')}else paint()}
  else if(a==='remg'||a==='remi'){const tv=($('remT')&&$('remT').value)||'21:00';S.rem={t:tv,on:true};save();if(a==='remg')window.open(remGoogle(),'_blank','noopener');else remIcs();SFX.ok&&SFX.ok();toast(a==='remg'?'Opening Google Calendar. Tap Save there.':'Reminder file downloaded. Open it to add to your calendar.');setTimeout(()=>{if(ui.view==='journey'||ui.view==='profile')paint()},400)}
- else if(a==='music'){setMusicPref(!musicPref());musicSync();paint();toast(musicPref()?'Music on for the intro and tour.':'Music off.')}
+ else if(a==='music'){toggleMusic();paint()}
  else if(a==='mtab'){ui.mtab=b.dataset.t;const el=$('myth');if(el)el.outerHTML=mythCard(true);SFX.blip&&SFX.blip()}
  else if(a==='habnext'){ui.habit=(ui.habit||0)+1;const el=$('myth');if(el)el.outerHTML=mythCard(true);SFX.pop&&SFX.pop()}
  else if(a==='mythnext'){ui.myth=(ui.myth||0)+1;const el=$('myth');if(el){el.outerHTML=mythCard(true)}SFX.pop&&SFX.pop()}
