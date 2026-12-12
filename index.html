@@ -45,7 +45,8 @@ button{cursor:pointer}
 .tabs button[aria-current=page]{color:var(--forest);background:var(--mint)}
 :root:not([data-theme=light]) .tabs button[aria-current=page]{color:light-dark(var(--forest),#bcd0ff)}
 .tabs svg{width:22px;height:22px}
-@media(max-width:900px){.wrap{display:block;padding:0}.app{height:100dvh;border-radius:0;box-shadow:none}}
+@media(min-width:600px) and (max-width:959px){.intro .stage .char{width:min(300px,38vw);height:auto}.intro .say{width:calc(100% - 64px);max-width:620px;margin:0 auto 28px;padding:22px 26px 16px}.intro .say .line{font-size:21px}.intro .say-acts .btn{font-size:17px}.wz{max-width:640px;margin:0 auto}}
+@media(max-width:959px){.wrap{display:block;padding:0}.app{height:100dvh;max-width:none;width:100%;border-radius:0;box-shadow:none}}
 </style>
 <div class="wrap">
   <main class="app" id="app" aria-label="Stay the Course app">
