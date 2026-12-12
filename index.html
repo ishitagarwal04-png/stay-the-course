@@ -200,6 +200,20 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .msg .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .msg .acts .btn{width:auto;min-height:40px;font-size:14px;padding:8px 14px;border-radius:12px}
 .myth{margin-top:14px;background:var(--app);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px}
+.rem{margin-top:14px;background:var(--app);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px}
+.rem.nudge2c{border-color:var(--forest);background:light-dark(#f4f8ff,var(--app))}
+.rem-h{display:flex;gap:12px;align-items:center}.rem-h .lbl{margin:0}.rem-h b{font:700 15.5px Sora,sans-serif;color:var(--ink)}
+.rem-i{flex:none;width:38px;height:38px;border-radius:12px;background:var(--mint);color:var(--forest);display:grid;place-items:center;animation:ring 3.2s ease-in-out 1.2s infinite;transform-origin:50% 10%}
+@keyframes ring{0%,86%,100%{transform:none}89%{transform:rotate(14deg)}92%{transform:rotate(-12deg)}95%{transform:rotate(8deg)}}
+.rem-p{margin:8px 0 10px;font-size:13.5px;color:var(--mute);line-height:1.45}
+.rem-row{display:flex;gap:8px;margin-top:8px}.rem-row .btn{flex:1}
+.rem-t{display:flex;align-items:center;gap:10px;font:600 13.5px Inter,sans-serif;color:var(--ink)}.rem-t input{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font:600 15px Inter,sans-serif;background:var(--soft);color:var(--ink)}
+.my-tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.my-tabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font:600 13px Inter,sans-serif;color:var(--mute);cursor:pointer;transition:background .2s,color .2s}
+.my-tabs button[aria-selected=true]{background:var(--app);color:var(--ink);box-shadow:0 2px 8px -3px rgba(0,0,0,.2)}
+.my-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--mute)}.my-foot .lnk{margin:0;text-decoration:none;flex:none}
+.hab{display:flex;gap:12px;align-items:flex-start}.hab b{display:block;font:700 15.5px Sora,sans-serif;color:var(--ink);margin-bottom:3px}.hab p{margin:0;line-height:1.45;color:var(--ink)}
+.hab-i{flex:none;width:34px;height:34px;border-radius:10px;background:var(--coral-s);color:#c77700;display:grid;place-items:center;font-size:17px}
 .my-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.my-h .lbl{margin:0}.my-h .lnk{margin:0;text-decoration:none}
 .my-m,.my-f{display:flex;gap:10px;align-items:flex-start;margin:0;line-height:1.45}.my-m{color:var(--mute);margin-bottom:8px}.my-m s{text-decoration-color:rgba(220,60,60,.6)}
 .my-f{color:var(--ink);font-weight:500}
@@ -671,7 +685,7 @@ let body='';
 if(k==='name')body=`<input class="txt big" id="wzIn" name="name" type="text" maxlength="24" autocomplete="given-name" placeholder="Your name or a nickname" value="${esc(d.name)}">`;
 else if(k==='age')body=`<input class="txt big" id="wzIn" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="e.g. 21" value="${esc(d.age)}"><p class="fine" style="margin-top:8px">Stay the Course is for adults 18+.</p>`;
 else if(k==='concern')body=`<div class="choice">${Object.entries(CONC).map(([v,l])=>`<label class="opt"><input type="radio" name="concern" value="${v}" ${d.concern===v?'checked':''}><span>${l}</span></label>`).join('')}</div>`;
-else if(k==='products')body=`<div class="choice">${Object.entries(P).map(([v,x])=>`<label class="opt"><input type="checkbox" name="products" value="${v}" ${d.products.includes(v)?'checked':''}><span>${x.name}</span></label>`).join('')}</div>`;
+else if(k==='products')body=`<div class="choice">${Object.entries(P).map(([v,x])=>`<label class="opt"><input type="checkbox" name="products" value="${v}" ${d.products.includes(v)?'checked':''}><span>${x.name}</span></label>`).join('')}</div><p class="fine" style="margin-top:10px">Taking other medicines too? Check with a Man Matters doctor before starting or combining treatments.</p>`;
 else body=`<input class="txt big" id="wzIn" name="start" type="date" value="${esc(d.start)}" min="${ymd(mn)}" max="${t}"><p class="fine" style="margin-top:8px">Within the last 2 years. Locked once you finish.</p>`;
 return`<form class="wz" id="wzf" novalidate><div class="wz-top"><button class="icon-btn" type="button" data-act="wzback" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wz-bar" aria-hidden="true">${WZ.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><span class="wz-n">${i+1}/${WZ.length}</span></div>
 <div class="wz-q">${SIGMA(72)}<div class="say-s"><p class="who">Sigma Man</p>${q}</div></div>
@@ -748,23 +762,52 @@ const MYTHS={
  supp:['Supplements alone can fix pattern baldness.','Supplements help if you’re actually low in something, like iron or vitamin D. On their own, they don’t stop pattern hair loss.'],
  trans:['A transplant fixes it for good, no treatment needed.','A transplant moves existing hair. It doesn’t stop the rest from thinning, which is why doctors often continue treatment alongside it.'],
  stress:['Hair fall from stress is permanent.','Sudden heavy shedding after stress, illness or a crash diet usually grows back within months once the trigger passes.']};
+const HABITS=[
+ ['Protein in every meal','Dal, eggs, paneer, curd, chicken or soya. Hair is built from protein, so don\u2019t run low.'],
+ ['Use it at the same time daily','Tie your products to something you already do, like brushing your teeth at night. Routine beats motivation.'],
+ ['Lukewarm, not hot','Wash your hair with lukewarm water. Very hot water dries out your scalp.'],
+ ['Cloth under the helmet','Wear a clean cotton cloth or bandana under your helmet and wash it often. Less sweat and friction on your scalp.'],
+ ['Sleep 7 to 8 hours','Poor sleep and stress feed each other, and heavy stress can trigger extra shedding.'],
+ ['Pat, don\u2019t rub','Pat your hair dry with a towel instead of rubbing hard. Wet hair breaks more easily.'],
+ ['No crash diets','Losing weight very fast can trigger heavy shedding a few months later. Go steady.'],
+ ['Try a silk or satin pillowcase','Less friction while you sleep means less breakage. Small thing, easy win.'],
+ ['Easy on tight styles','Avoid very tight styles and constant pulling. Over time, pulling can damage hair.'],
+ ['Unwind once a day','Music, a call with a friend, or ten quiet minutes. Heavy stress can trigger temporary shedding.'],
+ ['Wide-tooth comb on wet hair','Start from the ends and work up. Less pulling, less breakage.'],
+ ['Always tired? Get checked','Ask a doctor about checking iron and vitamin D. Being low can add to hair fall.']];
 const MYPH={settle:['fast','young','cap','wash','oil'],doubt:['shed','minobald','friend','stress','wash'],signs:['nonew','supp','oil','friend'],judge:['nonew','trans','minobald','friend']};
-function mythCard(anim){const w=weekNow(),pn=phaseNow(),ph=pn.k;let fr=(MYPH[ph]||MYPH.settle).filter(k=>k!=='shed'||has('minox'));const r=Math.max(0,w-1-pn.a)%fr.length;fr=fr.slice(r).concat(fr.slice(0,r));
+function mythCard(anim){const w=weekNow(),tab=ui.mtab||'myth',tabs=`<div class="my-tabs" role="tablist"><button type="button" role="tab" aria-selected="${tab==='myth'}" data-act="mtab" data-t="myth">Myth vs fact</button><button type="button" role="tab" aria-selected="${tab==='habit'}" data-act="mtab" data-t="habit">Habit of the week</button></div>`;
+ if(tab==='habit'){const [h,d]=HABITS[((w-1)+(ui.habit||0))%HABITS.length];return`<div class="myth${anim?' flipin':''}" id="myth">${tabs}<div class="hab"><span class="hab-i" aria-hidden="true">\u2605</span><div><b>${esc(h)}</b><p>${esc(d)}</p></div></div><div class="my-foot"><span>Habits support your treatment. They don\u2019t replace it.</span><button type="button" class="lnk" data-act="habnext">Another \u203a</button></div></div>`}
+ const pn=phaseNow(),ph=pn.k;let fr=(MYPH[ph]||MYPH.settle).filter(k=>k!=='shed'||has('minox'));const r=Math.max(0,w-1-pn.a)%fr.length;fr=fr.slice(r).concat(fr.slice(0,r));
  const order=fr.concat(Object.keys(MYTHS).filter(k=>!fr.includes(k))),k=order[(ui.myth||0)%order.length],[m,f]=MYTHS[k];
- return`<div class="myth${anim?' flipin':''}" id="myth"><div class="my-h"><p class="lbl">Myth vs fact</p><button type="button" class="lnk" data-act="mythnext">Next myth ›</button></div>
-<p class="my-m"><i aria-hidden="true">✕</i><span><s>${esc(m)}</s></span></p><p class="my-f"><i aria-hidden="true">✓</i><span>${esc(f)}</span></p></div>`}
+ return`<div class="myth${anim?' flipin':''}" id="myth">${tabs}
+<p class="my-m"><i aria-hidden="true">✕</i><span><s>${esc(m)}</s></span></p><p class="my-f"><i aria-hidden="true">\u2713</i><span>${esc(f)}</span></p><div class="my-foot"><span></span><button type="button" class="lnk" data-act="mythnext">Next myth \u203a</button></div></div>`}
+function remParts(){const t=(S.rem&&S.rem.t)||'21:00',[hh,mm]=t.split(':').map(Number),d=new Date();d.setHours(hh,mm,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+ const pad=n=>String(n).padStart(2,'0'),f=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,e=new Date(d.getTime()+5*6e4);
+ const prods=S.profile.products.map(k=>P[k].name.split(' (')[0]).join(', '),url=location.href.split('#')[0].split('?')[0];
+ return{t,start:f(d),end:f(e),title:'Stay the Course: use your plan',desc:`Time for your plan, chad: ${prods}. Same time every day. Week by week, it adds up.\n${url}`}}
+function remGoogle(){const r=remParts();return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(r.title)+'&dates='+r.start+'/'+r.end+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent(r.desc)}
+function remIcs(){const r=remParts(),esc2=x=>x.replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'),now=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stay the Course//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:stc-daily-'+Date.now()+'@stay-the-course','DTSTAMP:'+now,'DTSTART:'+r.start,'DTEND:'+r.end,'RRULE:FREQ=DAILY','SUMMARY:'+esc2(r.title),'DESCRIPTION:'+esc2(r.desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2('Time for your hair plan, chad'),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='stay-the-course-reminder.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function remCard(home){const set=S.rem&&S.rem.on,t=(S.rem&&S.rem.t)||'21:00',fmt=x=>{const[h,m]=x.split(':').map(Number);return`${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+ if(home&&set)return'';
+ return`<div class="rem${home?' nudge2c':''}" id="remc"><div class="rem-h"><span class="rem-i" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><p class="lbl">Daily reminder</p><b>${set?`Set for ${fmt(t)} every day`:'Never miss a day'}</b></div></div>
+<p class="rem-p">${set?'Change the time and add it again if you need to.':'Treatment only works if you use it consistently. Your phone\u2019s calendar will ping you at the same time every day.'}</p>
+<div class="rem-row"><label class="rem-t">Time<input type="time" id="remT" value="${t}"></label></div>
+<div class="rem-row"><button class="btn pri sm" type="button" data-act="remg">Google Calendar</button><button class="btn ghost sm" type="button" data-act="remi">iPhone / other</button></div></div>`}
 function vJourney(){const x=ctx(),st=streak(),last=S.checkins[S.checkins.length-1],ck=S.checkins.some(c=>c.week===x.w),due=S.photos.length?Math.max(...S.photos.map(p=>p.week))+4:x.w,quit=!!(last&&last.mood==='quit'&&!ck);
 const band=`<section class="hero-band"><div class="hb-in"><div class="hb-top"><span class="lvl">Stage ${LVL[x.ph.k]} · ${esc(x.P.name)}</span><span class="wk2">${x.name?esc(x.name)+' · ':''}Week ${x.w} / ${x.H}</span></div>
 <div class="hb-talk">${SIGMA(92)}<div class="hb-say"><p class="who">Sigma Man</p>${quit?'You wanted to quit last week, chad. Before you decide anything, check in below or talk it through with me.':sigLine(x)}${quit?'<button class="btn coral sm" type="button" data-act="ask" data-q="switch" style="margin-top:10px;width:100%">Talk it through</button>':''}</div></div>${xpbar(x)}</div></section>`;
 const side=`${rankCard()}${due<=x.w?`<div class="nudge"><div><p class="lbl">Progress photo due</p><p>Same light and angle as last time.</p></div><button class="btn pri sm" type="button" data-act="photo">Add photo</button></div>`:''}
 <div class="gstats"><div class="gs">${ICO.flame}<div><b data-n="${st}" data-suf=" wk">${st} wk</b><span>Check-in streak</span></div></div><div class="gs">${ICO.target}<div><b ${x.c===null?'':`data-n="${x.c}" data-suf="%"`}>${x.c===null?'–':x.c+'%'}</b><span>Consistency</span></div></div><div class="gs">${ICO.cam}<div><b data-n="${S.photos.length}">${S.photos.length}</b><span>Photos</span></div></div></div>
-<div class="normal"><b>Normal right now:</b> ${SH[x.ph.k].normal}</div>${mythCard()}`;
+<div class="normal"><b>Normal right now:</b> ${SH[x.ph.k].normal}</div>${remCard(true)}${mythCard()}`;
 return`${band}<div class="pad"><div class="two"><div>${ckCard()}</div><div>${side}</div></div></div>`}
 function vProfile(){const x=ctx(),nm=S.profile.name||'',ini=(nm.trim()[0]||'?').toUpperCase(),fd=v=>parseD(v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 return`<div class="pad"><div class="two"><div><div class="pcard"><div class="pbadge">${badge(rankOf().k,64)}</div><div><h1>${nm?esc(nm):'Chad'}</h1><span class="lvl">${rankOf().n} · ${fmt(xpOf())} XP</span></div>
 <div class="pstats"><div><b>${x.w}/${x.H}</b><span>Week</span></div><div><b>${streak()} wk</b><span>Streak</span></div><div><b>${x.c===null?'–':x.c+'%'}</b><span>Consistency</span></div></div></div>
 <div class="card"><div class="kv"><span>Account</span><b>${S.demo?'Demo':'Saved on this device'}</b></div><div class="kv"><span>Joined</span><b>${fd(S.joined||S.profile.start)}</b></div><div class="kv"><span>Treatment started</span><b>${fd(S.profile.start)}</b></div>${S.profile.age?`<div class="kv"><span>Age</span><b>${S.profile.age}</b></div>`:''}<div class="kv"><span>Treating</span><b>${CONC[S.profile.concern]}</b></div></div></div>
-<div><div class="card" style="margin-top:0"><h3>My plan</h3>${S.profile.products.map(k=>`<div class="prod"><div>${P[k].name}<small>${P[k].role}</small></div><div class="when">Judge at<br>${P[k].judgeTxt}</div></div>`).join('')}</div>
+<div><div class="card" style="margin-top:0"><h3>My plan</h3>${S.profile.products.map(k=>`<div class="prod"><div>${P[k].name}<small>${P[k].role}</small></div><div class="when">Judge at<br>${P[k].judgeTxt}</div></div>`).join('')}</div>${remCard(false)}
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>'}
 <a class="btn ghost" href="${DOC}" target="_blank" rel="noopener" style="margin-top:10px">Talk to a Man Matters doctor</a>
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="margin-top:10px">Take the app tour</button>'}
@@ -1018,6 +1061,9 @@ scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='handdone'){ui.im='intro';go('onboard')}
  else if(a==='skipset')go('onboard');
  else if(a==='mute'){setMute(!muted);if(!muted)SFX.ok();if(ui.view==='intro'){b.innerHTML=SPK(!muted);b.setAttribute('aria-label',muted?'Turn sound on':'Mute sound')}else paint()}
+ else if(a==='remg'||a==='remi'){const tv=($('remT')&&$('remT').value)||'21:00';S.rem={t:tv,on:true};save();if(a==='remg')window.open(remGoogle(),'_blank','noopener');else remIcs();SFX.ok&&SFX.ok();toast(a==='remg'?'Opening Google Calendar. Tap Save there.':'Reminder file downloaded. Open it to add to your calendar.');setTimeout(()=>{if(ui.view==='journey'||ui.view==='profile')paint()},400)}
+ else if(a==='mtab'){ui.mtab=b.dataset.t;const el=$('myth');if(el)el.outerHTML=mythCard(true);SFX.blip&&SFX.blip()}
+ else if(a==='habnext'){ui.habit=(ui.habit||0)+1;const el=$('myth');if(el)el.outerHTML=mythCard(true);SFX.pop&&SFX.pop()}
  else if(a==='mythnext'){ui.myth=(ui.myth||0)+1;const el=$('myth');if(el){el.outerHTML=mythCard(true)}SFX.pop&&SFX.pop()}
  else if(a==='istart'){ui.started=true;unlock();SFX.ok();paint()}
  else if(a==='inext'){const el=$('line');if(typer){clearInterval(typer);typer=null;stopTalk();if(el)el.textContent=el.dataset.full}else{ui.il=(ui.il||0)+1;paint()}}
