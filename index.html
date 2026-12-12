@@ -498,18 +498,18 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .cap-hd h3{flex:1;margin:0;font:700 17px Sora,sans-serif;color:#fff}
 .cap-hd small{display:block;font:500 12.5px Inter,sans-serif;color:#9fb3df;margin-top:2px}
 .cap-x{width:40px;height:40px;border-radius:99px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:1;cursor:pointer}
-.vf{position:relative;aspect-ratio:1;width:100%;border-radius:20px;overflow:hidden;background:#0d1733;touch-action:none}
-.vf video,.vf canvas,.vf .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vf .ghost{pointer-events:none;mix-blend-mode:screen;filter:grayscale(1) contrast(1.15)}
-.vf.mir video,.vf.mir .ghost{transform:scaleX(-1)}
-.vf .guide2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.vf .cd{position:absolute;inset:0;display:grid;place-items:center;font:800 96px Sora,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
-.vf .cd b{animation:cdPop .9s ease-out both}
+.cvf{position:relative;aspect-ratio:1;width:100%;border-radius:20px;overflow:hidden;background:#0d1733;touch-action:none}
+.cvf video,.cvf canvas,.cvf .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cvf .ghost{pointer-events:none;mix-blend-mode:screen;filter:grayscale(1) contrast(1.15)}
+.cvf.mir video,.cvf.mir .ghost{transform:scaleX(-1)}
+.cvf .guide2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cvf .cd{position:absolute;inset:0;display:grid;place-items:center;font:800 96px Sora,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
+.cvf .cd b{animation:cdPop .9s ease-out both}
 @keyframes cdPop{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(.9);opacity:.2}}
-.vf .flash{position:absolute;inset:0;background:#fff;animation:flash .35s ease-out forwards;pointer-events:none}
+.cvf .flash{position:absolute;inset:0;background:#fff;animation:flash .35s ease-out forwards;pointer-events:none}
 @keyframes flash{to{opacity:0}}
-.vf .vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#c9d6f5;font-size:14.5px;line-height:1.5}
-.vf .drag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(5,11,28,.7);font:600 12px Inter,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;white-space:nowrap}
+.cvf .vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#c9d6f5;font-size:14.5px;line-height:1.5}
+.cvf .drag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(5,11,28,.7);font:600 12px Inter,sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .qc{display:flex;flex-wrap:wrap;gap:6px}
 .qc span{display:inline-flex;align-items:center;gap:6px;font:600 12.5px Inter,sans-serif;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:#dbe5ff;transition:background .25s,color .25s}
 .qc span i{width:8px;height:8px;border-radius:99px;background:#7d8bb0;flex:none}
@@ -535,8 +535,8 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .qc .bad{background:rgba(255,77,77,.18);color:#ffb3b3}.qc .bad i{background:#ff5252}
 .cap-tip.bad{background:rgba(255,77,77,.14);color:#ffd0d0}
 .cap .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.vf .vwarn{position:absolute;left:12px;right:12px;top:12px;background:rgba(200,30,30,.88);color:#fff;font:600 13.5px Inter,sans-serif;padding:8px 12px;border-radius:12px;text-align:center;pointer-events:none}
-.vf .vwarn[hidden]{display:none}
+.cvf .vwarn{position:absolute;left:12px;right:12px;top:12px;background:rgba(200,30,30,.88);color:#fff;font:600 13.5px Inter,sans-serif;padding:8px 12px;border-radius:12px;text-align:center;pointer-events:none}
+.cvf .vwarn[hidden]{display:none}
 .wkdone{display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:var(--mint);border-radius:16px;padding:12px 14px}
 .wkdone>span{width:36px;height:36px;border-radius:99px;background:var(--app);display:grid;place-items:center;flex:none}.wkdone>span svg{width:20px;height:20px}
 .wkdone b{display:block;font:700 14.5px Sora,sans-serif;color:var(--ink)}.wkdone p{margin:3px 0 0;font-size:13.5px;color:var(--mute)}
@@ -1064,7 +1064,7 @@ function renderCap(){if(!cap)return;const c=cap,pv=c.view==='crown'?'Crown':'Hai
  const ghost=pr&&c.ghost?`<img class="ghost" src="${esc(pr.src)}" alt="" style="opacity:${c.ghost}">`:'';
  const ghostRow=pr?`<label class="cap-row">Last photo overlay<input type="range" id="ghR" min="0" max="80" value="${Math.round(c.ghost*100)}" aria-label="Last photo overlay strength"></label>`:'';
  let body;
- if(c.step==='live'){body=`<div class="vf${c.mirror?' mir':''}" id="vf">${c.nocam?`<div class="vmsg">${esc(c.nocam)}</div>`:`<video id="vid" playsinline muted autoplay></video>${ghost}${GUIDE2}<div class="vwarn" id="vwarn" hidden></div>`}<div class="cd" id="cd"></div></div>
+ if(c.step==='live'){body=`<div class="cvf${c.mirror?' mir':''}" id="vf">${c.nocam?`<div class="vmsg">${esc(c.nocam)}</div>`:`<video id="vid" playsinline muted autoplay></video>${ghost}${GUIDE2}<div class="vwarn" id="vwarn" hidden></div>`}<div class="cd" id="cd"></div></div>
  ${c.nocam?'':`<div class="qc" id="qc">${qChips(c.st,c.ref)}</div>`}
  ${c.nocam?'':ghostRow}
  <div class="cap-ctl"><div class="side"><button class="cbtn" type="button" data-cap="flip" ${c.nocam?'disabled':''}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></span>Flip</button></div>
@@ -1072,7 +1072,7 @@ function renderCap(){if(!cap)return;const c=cap,pv=c.view==='crown'?'Crown':'Hai
  <div class="side"><button class="cbtn" type="button" data-cap="timer" aria-pressed="${c.timer}" ${c.nocam?'disabled':''}><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span>3s timer</button></div></div>
  <p class="cap-tip">${CAPTIP[c.view]}${pr?' Line yourself up with the faded last photo.':' This is your baseline, so pick a spot you can repeat.'}</p>
  <button class="linkb" type="button" data-cap="upload">Upload a photo instead</button>`}
- else{body=`<div class="vf" id="vf"><canvas id="acv"></canvas>${ghost}${GUIDE2}${pr?'<span class="drag">Drag to line up · slider to zoom</span>':'<span class="drag">Drag to centre · slider to zoom</span>'}</div>
+ else{body=`<div class="cvf" id="vf"><canvas id="acv"></canvas>${ghost}${GUIDE2}${pr?'<span class="drag">Drag to line up · slider to zoom</span>':'<span class="drag">Drag to centre · slider to zoom</span>'}</div>
  <div class="qc" id="qc">${qChips(c.st,c.ref)}</div>
  <label class="cap-row">Zoom<input type="range" id="zR" min="100" max="300" value="${Math.round(c.z*100)}" aria-label="Zoom"></label>
  ${ghostRow}
