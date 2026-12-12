@@ -221,6 +221,12 @@ input[type=range]{width:100%;accent-color:var(--forest);height:44px}
 .my-m i{background:light-dark(#ffe3e3,rgba(255,80,80,.18));color:#d63b3b}.my-f i{background:light-dark(#dcf7e6,rgba(46,204,113,.18));color:#1f9d55}
 .flipin{animation:flipin .45s cubic-bezier(.2,.8,.2,1)}@keyframes flipin{from{opacity:0;transform:perspective(600px) rotateX(-35deg) translateY(-6px)}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
+.coach-hd{overflow:visible}
+.sw.hint{animation:swpulse 1.6s ease-out infinite}@keyframes swpulse{0%{box-shadow:0 0 0 0 rgba(255,162,31,.75)}70%{box-shadow:0 0 0 12px rgba(255,162,31,0)}100%{box-shadow:0 0 0 0 rgba(255,162,31,0)}}
+.aihint{position:absolute;top:calc(100% - 4px);right:12px;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;z-index:5;color:var(--coral)}
+.aihint svg{margin-right:12px;animation:hintbob 1s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.aihint span{background:var(--coral);color:#1d1400;font:700 13px Sora,sans-serif;padding:7px 12px;border-radius:10px;box-shadow:0 8px 20px -8px rgba(0,0,0,.4);white-space:nowrap;animation:hintin .5s .2s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes hintbob{50%{transform:translateY(-7px)}}@keyframes hintin{from{opacity:0;transform:translateY(8px) scale(.85)}}
 .aisw{display:flex;align-items:center;gap:8px;font:700 12px Sora,sans-serif;color:var(--mute);letter-spacing:.04em;cursor:pointer}
 .sw{width:50px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0;transition:background .25s}
 .sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
@@ -644,7 +650,7 @@ return`<section class="intro"><div class="stage">${SIGMA(150,'bob')}</div>
 <p class="fine intro-fine">Concept for Man Matters customers \u00B7 not an official Man Matters app</p></section>`}
 let AC=null,muted=false;try{muted=localStorage.getItem('stc.mute')==='1'}catch(e){}
 function unlock(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){AC=null}}
-document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);document.addEventListener('pointerup',()=>{setTimeout(()=>{try{musicSync()}catch(e){}},60)},true);
 function tone(f,t0,d,type,v){if(!AC||muted||AC.state!=='running')return;try{const c=AC,t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
 function sweep(f0,f1,t0,d,type,v){if(!AC||muted||AC.state!=='running')return;try{const c=AC,t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.9);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
 function brass(f,t0,d,v){if(!AC||muted||AC.state!=='running')return;try{const c=AC,t=c.currentTime+t0,g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(f*1.2,t);lp.frequency.linearRampToValueAtTime(f*5,t+.06);lp.frequency.exponentialRampToValueAtTime(f*2.2,t+d);
@@ -669,7 +675,30 @@ const SFX={ishu:()=>{pluck(784,0,.11,.3);pluck(1047,.1,.12,.45)},
   if(AC&&!muted&&AC.state==='running'){try{const c=AC,t=c.currentTime+.35;[262,330,392,523].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i%2?'sine':'triangle';o.frequency.value=f;o.detune.value=i*3-4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.065,t+.7);g.gain.setValueAtTime(.065,t+1.3);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+2.5)})}catch(e){}}
   [[392,.45],[523,.75],[659,1.05],[784,1.35],[1047,1.75]].forEach(([f,d],i)=>{tone(f,d,i===4?1.1:.6,'sine',.14);tone(f*2,d,.25,'sine',.035)})},
  ok:()=>{[523,659,784,1047].forEach((f,i)=>pluck(f,i*.085,.09,.4))}};
-function setMute(m){muted=m;try{localStorage.setItem('stc.mute',m?'1':'0')}catch(e){}}
+function setMute(m){muted=m;try{localStorage.setItem('stc.mute',m?'1':'0')}catch(e){}try{musicSync()}catch(e){}}
+/* ---- original lo-fi loop, synthesized live: intro, tour and setup only ---- */
+function musicPref(){try{return localStorage.getItem('stc.music')!=='off'}catch(e){return true}}
+function setMusicPref(on){try{on?localStorage.removeItem('stc.music'):localStorage.setItem('stc.music','off')}catch(e){}}
+const MUS={on:false,timer:null,next:0,step:0,g:null,noise:null};
+const MCH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]];/* Cmaj7 Am7 Fmaj7 G6 */
+const MARP=[0,2,1,3,2,1,3,2],MHIT=[1,0,1,1,0,1,1,0],E8=60/80/2;
+function musicWanted(){return!!(AC&&AC.state==='running'&&!muted&&musicPref()&&!document.hidden&&(ui.view==='intro'||ui.view==='welcome'||ui.tour!=null||(ui.view==='onboard'&&!isIn())))}
+function musicSync(){const w=musicWanted();if(w&&!MUS.on)musicStart();else if(!w&&MUS.on)musicStop()}
+function mNote(f,t,d,type,v,lp){const c=AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.35,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ if(lp){const f2=c.createBiquadFilter();f2.type='lowpass';f2.frequency.value=lp;o.connect(f2);f2.connect(g)}else o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+d+.05)}
+function mStep(s,t){const bar=Math.floor(s/8)%4,b8=s%8,ch=MCH[bar];
+ if(b8===0){ch.forEach((f,i)=>mNote(f,t,E8*8+.4,i%2?'sine':'triangle',.028,1400));mNote(ch[0]/2,t,E8*3,'sine',.085)}
+ if(b8===4)mNote(ch[0]/2*(bar===3?1.122:1.5),t,E8*2.5,'sine',.07);
+ if(b8===0||b8===4){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+.25)}
+ if(b8===2||b8===6){const n=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();n.buffer=MUS.noise;hp.type='bandpass';hp.frequency.value=1800;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);n.connect(hp);hp.connect(g);g.connect(MUS.g);n.start(t);n.stop(t+.13)}
+ if(b8%2===1){const n=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();n.buffer=MUS.noise;hp.type='highpass';hp.frequency.value=7000;g.gain.setValueAtTime(.018,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);n.connect(hp);hp.connect(g);g.connect(MUS.g);n.start(t);n.stop(t+.06)}
+ if(MHIT[b8]&&s>=16)mNote(ch[MARP[b8]]*2,t,.42,'sine',.03)}
+function musicStart(){try{const c=AC;if(!MUS.noise){const b=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MUS.noise=b}
+ MUS.g=c.createGain();MUS.g.gain.setValueAtTime(0,c.currentTime);MUS.g.gain.linearRampToValueAtTime(1.1,c.currentTime+2);MUS.g.connect(c.destination);
+ MUS.on=true;MUS.step=0;MUS.next=c.currentTime+.15;clearInterval(MUS.timer);MUS.timer=setInterval(()=>{if(!MUS.on||!AC)return;while(MUS.next<AC.currentTime+.35){mStep(MUS.step,MUS.next);MUS.next+=E8;MUS.step++}},90)}catch(e){MUS.on=false}}
+function musicStop(){MUS.on=false;clearInterval(MUS.timer);MUS.timer=null;const g=MUS.g;MUS.g=null;if(g&&AC){try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(g.gain.value,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+1.2);setTimeout(()=>{try{g.disconnect()}catch(e){}},1500)}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{try{musicSync()}catch(e){}});
+
 const SPK=on=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
 let typer=null;
 function stopTalk(){scr.querySelectorAll('.talking').forEach(e=>e.classList.remove('talking'))}
@@ -811,7 +840,7 @@ return`<div class="pad"><div class="two"><div><div class="pcard"><div class="pba
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="go" data-v="onboard" style="margin-top:14px">Edit my plan</button>'}
 <a class="btn ghost" href="${DOC}" target="_blank" rel="noopener" style="margin-top:10px">Talk to a Man Matters doctor</a>
 ${S.demo?'':'<button class="btn ghost" type="button" data-act="demo" style="margin-top:10px">Take the app tour</button>'}
-<button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound effects: ${muted?'Off':'On'}</button>
+<button class="btn ghost" type="button" data-act="mute" style="margin-top:10px">${SPK(!muted)} Sound: ${muted?'Off':'On'}</button><button class="btn ghost" type="button" data-act="music" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> Intro &amp; tour music: ${musicPref()?'On':'Off'}</button>
 <button class="btn coral" type="button" data-act="logout" style="margin-top:10px">${S.demo?(ui.own?'Back to my journey':'Set up my own journey'):'Log out'}</button>
 <p class="fine" style="margin-top:12px">${S.demo?'This is sample data for the demo. Exiting returns you to your own journey, if you have one.':'Your progress is saved on this device. Logging back in brings it all back.'} General information, not medical advice.</p></div></div></div>`}
 const RANKS=[{k:'noob',n:'Noob',xp:0,c:'#8f9bb8'},{k:'rookie',n:'Rookie',xp:150,c:'#5b8cff'},{k:'grinder',n:'Grinder',xp:350,c:'#1f9e94'},{k:'nerd',n:'Nerd',xp:600,c:'#1450d2'},{k:'chad',n:'Chad',xp:900,c:'#db3f7a'},{k:'sigma',n:'Sigma',xp:1300,c:'#ff9a12'},{k:'gigachad',n:'Gigachad',xp:1800,c:'#e5483f'},{k:'master',n:'Master',xp:2500,c:'#8b5cf6'},{k:'legend',n:'Legend',xp:3400,c:'#e0ad00'},{k:'goat',n:'GOAT',xp:4500,c:'#13151f'}];
@@ -885,7 +914,7 @@ ${hist.length?`<h2 class="sec" style="margin-top:24px">Check-in history</h2><div
 const CHIPS=[['results','When will I see results?'],['shed','My hair fall increased'],['switch','Should I switch products?'],['waste','A friend says it’s a waste'],['transplant','Thinking about a transplant'],['toomany','Too many products?'],['missed','I missed a few days'],['stop','Can I ever stop?'],['side','Itching or side effects']];
 function vCoach(){if(!S.chat.length){const x=ctx();S.chat.push({r:'c',p:[`Week ${x.w}, chad. ${x.P.name}. ${x.ph.k==='doubt'?'This is where people fold. Sigmas don’t.':'Stay locked in.'} What’s on your mind?`]});save()}
 const on=liveAI(),want=aiPref()&&!aiAvail()&&ui.keyOpen;
-return`<div class="coach"><div class="coach-hd">${SIGMA(40)}<div style="flex:1;min-width:0"><b>Sigma Man</b><span>${on?'AI coach \u00b7 Claude':'Built-in answers'} · week ${weekNow()}</span></div><label class="aisw"><span>AI</span><button type="button" role="switch" class="sw" aria-checked="${!!(on||want)}" aria-label="AI coach" data-act="aitog"><i></i></button></label></div>
+return`<div class="coach"><div class="coach-hd">${SIGMA(40)}<div style="flex:1;min-width:0"><b>Sigma Man</b><span>${on?'AI coach \u00b7 Claude':'Built-in answers'} · week ${weekNow()}</span></div><label class="aisw"><span>AI</span><button type="button" role="switch" class="sw${aiHint()?' hint':''}" aria-checked="${!!(on||want)}" aria-label="AI coach" data-act="aitog"><i></i></button></label>${aiHint()?'<div class="aihint" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 28V4M4 12l9-9 9 9"/></svg><span>Switch on the AI coach</span></div>':''}</div>
 <div class="aibar ${on?'on':''}">${on?`<p><b>AI on.</b> Sigma answers with Claude AI using your week, check-ins and photos. Proper guidance for any question, in your words.${!inClaude&&getKey()?` <button type="button" class="lnk" data-act="keyoff">Remove key</button>`:''}</p>`
  :want?`<form id="keyf" class="keyrow"><p><b>Connect Claude AI.</b> Paste an Anthropic API key. It\u2019s saved only in this browser and sent only to Anthropic. Use a key with a spending limit (console.anthropic.com).</p><div class="kr"><input class="txt" id="apiKey" name="key" type="password" autocomplete="off" placeholder="sk-ant-\u2026" aria-label="Anthropic API key"><button class="btn pri sm" type="submit">Connect</button></div><p class="err" id="keyErr" role="alert"></p><button type="button" class="lnk" data-act="aicancel">Not now, use built-in answers</button></form>`
  :inClaude&&aiPref()?`<p><b>AI unavailable here right now.</b> Sigma is using built-in answers: pre-written replies for common doubts.</p>`
@@ -950,6 +979,7 @@ default:return{p:['Talk to me, chad. Pick a question or type it out. I don\u2019
 const inClaude=!!(window.claude&&window.claude.use);
 function getKey(){try{return localStorage.getItem('stc.key')||''}catch(e){return ''}}
 function setKey(k){try{k?localStorage.setItem('stc.key',k):localStorage.removeItem('stc.key')}catch(e){}}
+function aiHint(){try{return!localStorage.getItem('stc.aihint')&&!(S&&S.demo)&&ui.tour==null}catch(e){return false}}
 function aiPref(){try{return localStorage.getItem('stc.ai')!=='off'}catch(e){return true}}
 function setAiPref(on){try{on?localStorage.removeItem('stc.ai'):localStorage.setItem('stc.ai','off')}catch(e){}}
 const aiAvail=()=>!!(ai||(!inClaude&&getKey()));
@@ -1026,7 +1056,7 @@ $('tabs').hidden=!on;$('topbar').hidden=!on;$('app').classList.toggle('nonav',!o
 document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.tab===v&&b.setAttribute('aria-current','page')));
 scr.innerHTML=v==='intro'?vIntro():v==='welcome'?vWelcome():v==='onboard'?vOnboard():v==='journey'?vJourney():v==='progress'?vProgress():v==='squad'?vSquad():v==='profile'?vProfile():vCoach();
 if(v==='coach'){scrollChat();const hd=scr.querySelector('.coach-hd .char');if(hd)hd.classList.toggle('talking',S.chat.some(m=>m.typing))}if(v==='intro')typeLine();ui.err='';
- if(changed){const ord=['journey','progress','squad','coach','profile'],d=ord.indexOf(v)-ord.indexOf(prevV);scr.classList.remove('vin','vl','vr','vf');void scr.offsetWidth;scr.classList.add('vin',ord.includes(v)&&ord.includes(prevV)?(d>0?'vr':'vl'):'vf');clearTimeout(paint.t);paint.t=setTimeout(()=>scr.classList.remove('vin','vl','vr','vf'),1100);countUp()}}
+ if(changed){const ord=['journey','progress','squad','coach','profile'],d=ord.indexOf(v)-ord.indexOf(prevV);scr.classList.remove('vin','vl','vr','vf');void scr.offsetWidth;scr.classList.add('vin',ord.includes(v)&&ord.includes(prevV)?(d>0?'vr':'vl'):'vf');clearTimeout(paint.t);paint.t=setTimeout(()=>scr.classList.remove('vin','vl','vr','vf'),1100);countUp()}try{musicSync()}catch(e){}}
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;scr.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,suf=el.dataset.suf||'';if(!n)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=v+suf;if(k<1)requestAnimationFrame(step)};el.textContent='0'+suf;requestAnimationFrame(step)})}
 const VIEWS=['intro','welcome','onboard','journey','checkin','progress','squad','coach','profile'];let skipHash=0;
 function route(v){if(!isIn()&&!['welcome','onboard','intro'].includes(v))v=(S&&S.out&&S.profile)?'welcome':'intro';if(v==='welcome'&&!(S&&S.out&&S.profile))v=isIn()?'journey':'intro';if(v==='checkin')v='journey';if(v==='intro'&&isIn())v='journey';if(S&&S.demo){if(v==='onboard')v='profile';if(ui.tour!=null&&v!==TOUR[ui.tour].v)v=TOUR[ui.tour].v}return v}
@@ -1055,17 +1085,18 @@ scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='cheer'){b.classList.remove('cheered');void b.offsetWidth;b.classList.add('cheered');SFX.pop();const n=$('cheerNote');if(n)n.hidden=false}
  else if(a==='keyform'){ui.keyOpen=true;paint();const i=$('apiKey');if(i)i.focus()}
  else if(a==='keyoff'){setKey('');setAiPref(false);ui.keyOpen=false;paint();toast('Key removed. Sigma is on built-in answers.')}
- else if(a==='aitog'){const on=liveAI()||(aiPref()&&ui.keyOpen);if(on){setAiPref(false);ui.keyOpen=false;paint();SFX.blip&&SFX.blip()}else{setAiPref(true);if(aiAvail()){paint();SFX.ok&&SFX.ok();toast('AI on. Sigma is thinking with Claude now.')}else if(inClaude){paint()}else{ui.keyOpen=true;paint();const i=$('apiKey');if(i)i.focus()}}}
+ else if(a==='aitog'){try{localStorage.setItem('stc.aihint','1')}catch(e){}const on=liveAI()||(aiPref()&&ui.keyOpen);if(on){setAiPref(false);ui.keyOpen=false;paint();SFX.blip&&SFX.blip()}else{setAiPref(true);if(aiAvail()){paint();SFX.ok&&SFX.ok();toast('AI on. Sigma is thinking with Claude now.')}else if(inClaude){paint()}else{ui.keyOpen=true;paint();const i=$('apiKey');if(i)i.focus()}}}
  else if(a==='aicancel'){setAiPref(false);ui.keyOpen=false;paint()}
  else if(a==='restart')openModal('Restart from week 1?','Your start date becomes today, and your check-ins, photos and coach chat are cleared.','Restart',()=>{S.profile.start=ymd(today0());S.checkins=[];S.photos=[];S.chat=[];save();go('journey')});
  else if(a==='handdone'){ui.im='intro';go('onboard')}
  else if(a==='skipset')go('onboard');
  else if(a==='mute'){setMute(!muted);if(!muted)SFX.ok();if(ui.view==='intro'){b.innerHTML=SPK(!muted);b.setAttribute('aria-label',muted?'Turn sound on':'Mute sound')}else paint()}
  else if(a==='remg'||a==='remi'){const tv=($('remT')&&$('remT').value)||'21:00';S.rem={t:tv,on:true};save();if(a==='remg')window.open(remGoogle(),'_blank','noopener');else remIcs();SFX.ok&&SFX.ok();toast(a==='remg'?'Opening Google Calendar. Tap Save there.':'Reminder file downloaded. Open it to add to your calendar.');setTimeout(()=>{if(ui.view==='journey'||ui.view==='profile')paint()},400)}
+ else if(a==='music'){setMusicPref(!musicPref());musicSync();paint();toast(musicPref()?'Music on for the intro and tour.':'Music off.')}
  else if(a==='mtab'){ui.mtab=b.dataset.t;const el=$('myth');if(el)el.outerHTML=mythCard(true);SFX.blip&&SFX.blip()}
  else if(a==='habnext'){ui.habit=(ui.habit||0)+1;const el=$('myth');if(el)el.outerHTML=mythCard(true);SFX.pop&&SFX.pop()}
  else if(a==='mythnext'){ui.myth=(ui.myth||0)+1;const el=$('myth');if(el){el.outerHTML=mythCard(true)}SFX.pop&&SFX.pop()}
- else if(a==='istart'){ui.started=true;unlock();SFX.ok();paint()}
+ else if(a==='istart'){ui.started=true;unlock();SFX.ok();paint();if(AC&&AC.resume)AC.resume().then(()=>{try{musicSync()}catch(e){}}).catch(()=>{})}
  else if(a==='inext'){const el=$('line');if(typer){clearInterval(typer);typer=null;stopTalk();if(el)el.textContent=el.dataset.full}else{ui.il=(ui.il||0)+1;paint()}}
  else if(a==='go')go(b.dataset.v);
  else if(a==='back'){if(!isIn()&&!(S&&S.out)){ui.im='intro';ui.il=INTRO.length;go('intro')}else go(ui.prev&&ui.prev!=='onboard'?ui.prev:(isIn()?'journey':'welcome'))}
