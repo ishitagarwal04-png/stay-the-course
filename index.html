@@ -136,14 +136,17 @@ details p{margin:8px 0 0;font-size:15px;color:var(--mute)}
 details.card summary{margin-top:0;font-size:16px;color:var(--ink)}
 .intro{min-height:100%;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 30%,#2a66e6,#0a2366);color:#fff}
 .intro[data-act]{cursor:pointer}
-.intro{position:relative}.snd{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:99px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;z-index:2}
+.intro{position:relative;overflow:hidden}.snd{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:99px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;z-index:2}
 .stage{flex:1;display:grid;place-items:center;min-height:240px;padding-top:24px}
 .bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
 .say{position:relative;background:var(--app);color:var(--ink);margin:0 14px 12px;border-radius:22px;padding:16px 18px 12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
 .say::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--app)}
 .say .who{font:700 13px Sora,sans-serif;color:var(--forest);margin:0 0 4px}.say .who.ishu{color:#c26f00}
 .enter{animation:enter .35s ease-out,bob 2.6s ease-in-out .35s infinite}@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.92)}}
-.say .line{font-size:18px;line-height:1.45;margin:0;min-height:78px}
+.st-logo{display:flex;align-items:center;gap:12px;margin-bottom:14px}.st-logo b{display:block;font:800 21px Sora,sans-serif;letter-spacing:-.01em}.st-logo span{font-size:14px;color:var(--mute)}
+.st-go{width:100%;font-size:17px;padding:15px;animation:stpulse 1.8s ease-in-out infinite}@keyframes stpulse{50%{box-shadow:0 0 0 8px rgba(255,162,31,.25)}}
+.istart .say::before{display:none}
+.say .line{font-size:18px;line-height:1.45;margin:0;min-height:78px}.lbox{position:relative}.lsz{visibility:hidden;display:block}.ltyped{position:absolute;left:0;top:0;right:0}
 .tap{font-size:13px;color:var(--mute);margin:6px 0 0;text-align:right}.tap-d{display:none}
 @media(hover:hover) and (pointer:fine){.tap-m{display:none}.tap-d{display:inline}}
 .say-acts{display:grid;gap:8px;margin-top:14px}
@@ -601,11 +604,15 @@ const HAND=[['ishu','That’s the app, chad. But I’m just the host.'],['ishu',
 function seen(){try{return localStorage.getItem('stc.seen')==='1'}catch(e){return false}}
 function markSeen(){try{localStorage.setItem('stc.seen','1')}catch(e){}}
 function vIntro(){const hand=ui.im==='hand',L=hand?HAND:INTRO,n=L.length,i=Math.min(ui.il||0,n),last=i>=n,sn=seen();
+if(!ui.started&&!hand&&i===0)return`<section class="intro istart"><button class="snd" type="button" data-act="mute" aria-label="${muted?'Turn sound on':'Mute sound'}">${SPK(!muted)}</button><div class="stage">${ISHU(172,'bob enter')}</div>
+<div class="say st-card"><div class="st-logo"><svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1450d2"/><stop offset="1" stop-color="#0a2366"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg3)"/><path d="M13 49c10 0 9-13 19-13s9-14 19-14" stroke="#ffa21f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="13" cy="49" r="4.5" fill="#fff"/><path d="M50 24V9l11 4.5-11 4.5" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><div><b>Stay the Course</b><span>Get through the slow months of hair treatment</span></div></div>
+<div class="say-acts"><button class="btn coral st-go" type="button" data-act="istart">Tap to start</button></div><p class="tap" style="justify-content:center;text-align:center;display:block"><span class="tap-d">or press Enter</span>${muted?' · sound is off':' · sound on 🔊'}</p></div>
+<p class="fine intro-fine">Concept for Man Matters customers · not an official Man Matters app</p></section>`;
 const [w,txt]=last?(hand?['sigma','Alright, chad. Let’s set you up.']:sn?['sigma','Want a quick tour of the app first, chad, or should I set you up right away?']:['ishu','Let me show you around. Meet Revant: week 7, thinking of quitting. Watch how the app helps him.']):L[i],who=WHO[w];
 const acts=hand?'<button class="btn coral" type="button" data-act="handdone">Set me up</button>':`<button class="btn coral" type="button" data-act="tour0">${sn?'Take the tour':'Start the tour'}</button>${sn?'<button class="btn ghost" type="button" data-act="skipset">Skip, set me up</button>':''}`;
 const quake=ui._who!==w&&w==='sigma';ui._who=w;
 return`<section class="intro${quake?' quake':''}" ${last?'':'data-act="inext"'}><button class="snd" type="button" data-act="mute" aria-label="${muted?'Turn sound on':'Mute sound'}">${SPK(!muted)}</button><div class="stage">${who.f(172,ui._who===w?'bob':(w==='sigma'?'bob slam':'bob enter'))}</div>
-<div class="say"><p class="who ${w}">${who.n}</p><p class="line" id="line" data-who="${w}" data-full="${esc(txt)}"></p>
+<div class="say"><p class="who ${w}">${who.n}</p><p class="line lbox"><span class="lsz" aria-hidden="true">${esc(txt)}</span><span id="line" class="ltyped" data-who="${w}" data-full="${esc(txt)}"></span></p>
 ${last?`<div class="say-acts">${acts}</div>`:'<p class="tap"><span class="tap-m">Tap to continue</span><span class="tap-d">Click or press Enter</span> ▸</p>'}
 <div class="dots" aria-hidden="true">${Array.from({length:n+1},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
 <p class="fine intro-fine">Concept for Man Matters customers · not an official Man Matters app</p></section>`}
@@ -968,6 +975,7 @@ scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)re
  else if(a==='handdone'){ui.im='intro';go('onboard')}
  else if(a==='skipset')go('onboard');
  else if(a==='mute'){setMute(!muted);if(!muted)SFX.ok();if(ui.view==='intro'){b.innerHTML=SPK(!muted);b.setAttribute('aria-label',muted?'Turn sound on':'Mute sound')}else paint()}
+ else if(a==='istart'){ui.started=true;unlock();SFX.ok();paint()}
  else if(a==='inext'){const el=$('line');if(typer){clearInterval(typer);typer=null;stopTalk();if(el)el.textContent=el.dataset.full}else{ui.il=(ui.il||0)+1;paint()}}
  else if(a==='go')go(b.dataset.v);
  else if(a==='back'){if(!isIn()&&!(S&&S.out)){ui.im='intro';ui.il=INTRO.length;go('intro')}else go(ui.prev&&ui.prev!=='onboard'?ui.prev:(isIn()?'journey':'welcome'))}
@@ -1091,13 +1099,13 @@ document.addEventListener('keydown',e=>{
  const adv=e.key==='Enter'||e.key===' '||e.key==='ArrowRight';
  if($('modal').hidden&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
   if(ui.view==='intro'&&(adv||e.key==='ArrowLeft')&&!(onBtn&&(e.key==='Enter'||e.key===' '))){
-   e.preventDefault();
+   e.preventDefault();if(e.repeat)return;
    if(e.key==='ArrowLeft'){if((ui.il||0)>0&&!typer){ui.il--;paint()}return}
    if(typer){clearInterval(typer);typer=null;stopTalk();const el=$('line');if(el)el.textContent=el.dataset.full;return}
    const sec=scr.querySelector('.intro');
    if(sec&&sec.dataset.act==='inext')sec.click();else{const pb=scr.querySelector('.say-acts .btn');if(pb)pb.click()}
    return}
-  if(ui.tour!=null&&$('tourNext')&&(e.key==='Enter'||e.key==='ArrowRight')&&!onBtn){e.preventDefault();$('tourNext').click();return}
+  if(ui.tour!=null&&$('tourNext')&&(e.key==='Enter'||e.key==='ArrowRight')&&!onBtn){e.preventDefault();if(e.repeat)return;$('tourNext').click();return}
  }
  if(e.key==='Escape'&&!$('modal').hidden){$('modal').hidden=true;if(modalNoFn){const f=modalNoFn;modalNoFn=null;f()}}});
 {const h=location.hash.slice(1);ui.view=route(VIEWS.includes(h)?h:'journey');ui.im='intro';ui.il=seen()?INTRO.length:0}
